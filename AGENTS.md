@@ -4,63 +4,110 @@ Guidance for coding agents (pi) working in this repository.
 
 ## What this is
 
-`opn3p` — a macOS app (SwiftUI) for configuring one specific model of headphones.
-Current state: hello-world skeleton, no hardware code yet.
+`opnb3p` — a macOS app for configuring the **OnePlus Nord Buds 3 Pro** (product `0x064414`):
+noise control, EQ, BassWave, gestures, battery, find-my-buds — the settings the HeyMelody
+phone app owns on Android, which macOS has no way to reach.
+
+State: hello-world skeleton, no Bluetooth code yet. The checkout directory is still
+`~/Developer/opn3p` (typo in the folder name, kept deliberately; the project is `opnb3p`).
+
+**Prior research lives in `../buds`** — a private repo with a working CLI and menu-bar app for
+this exact model. Read `../buds/docs/protocol.md` before designing anything that touches the
+device, and `../buds/app/README.md` for the hardware caveats already paid for. It is reference,
+not a dependency: nothing here imports it.
 
 ## Toolchain
 
 | | |
 |---|---|
-| Xcode | 27.1+ (`xcode-select -p` → `/Applications/Xcode.app/Contents/Developer`) |
-| Swift | 6.0 language mode (`SWIFT_VERSION = 6.0`), strict concurrency |
+| Xcode | 27.1+ |
+| Swift | 6.0 language mode, strict concurrency, `MainActor` default isolation |
 | Deployment target | macOS 26.0 |
-| Bundle ID | `com.s1m0n38.opn3p` |
+| Bundle ID | `com.s1m0n38.opnb3p` |
 | Signing | ad-hoc (`CODE_SIGN_IDENTITY = "-"`), sandboxed, no team |
+| Capabilities | App Sandbox, `com.apple.security.device.bluetooth`, `NSBluetoothAlwaysUsageDescription` (both in place, unused until CoreBluetooth lands) |
 
 ## Layout
 
 ```
-opn3p.xcodeproj/          project (synchronized folder group — new files are picked up automatically)
-opn3p/
-  opn3pApp.swift          @main App, scenes, commands
-  ContentView.swift       root view
-  opn3p.entitlements      sandbox entitlements
+opnb3p.xcodeproj/          project (synchronized folder group — new files compile automatically)
+opnb3p/
+  opnb3pApp.swift          @main App, scenes, commands
+  ContentView.swift        root view
+  opnb3p.entitlements      sandbox + bluetooth
   Assets.xcassets/         asset catalog (AppIcon placeholder, no artwork yet)
-.pi/mcp.json              project-scoped MCP servers (Apple Xcode tools)
-.agents/skills/           project skills (grilling, xcode-mcp)
+.pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
+.agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
 ```
 
-`opn3p.xcodeproj` uses `PBXFileSystemSynchronizedRootGroup`: files added under `opn3p/`
-are compiled without editing the project file. Do not hand-add `PBXBuildFile` entries.
+`project.pbxproj` uses `PBXFileSystemSynchronizedRootGroup`: files added under `opnb3p/` are
+compiled without editing the project. Do not hand-add `PBXBuildFile` entries.
 
 ## Build, run, test
 
+Prefer Apple's Xcode MCP (skill `.agents/skills/xcode-mcp/SKILL.md`) — it builds, renders
+previews and returns diagnostics for the open project. CLI fallback:
+
 ```bash
-xcodebuild -project opn3p.xcodeproj -scheme opn3p -configuration Debug \
+xcodebuild -project opnb3p.xcodeproj -scheme opnb3p -configuration Debug \
   -derivedDataPath .build build
-open .build/Build/Products/Debug/opn3p.app
+open .build/Build/Products/Debug/opnb3p.app
 ```
 
-Prefer Apple's Xcode MCP tools when they are available (they also build, test and render
-previews inside the open Xcode window). See `.agents/skills/xcode-mcp/SKILL.md`.
+One build path per iteration — MCP builds land in `~/Library/Developer/Xcode/DerivedData`,
+CLI builds in `.build`; running both at once makes the result you read ambiguous.
+
+## Device link
+
+BLE GATT, one vendor service, no pairing:
+
+```
+service  0000079A-D102-11E1-9B23-00025B00A5A5
+  write  0100079A-D102-11E1-9B23-00025B00A5A5   (write without response)
+  notify 0200079A-D102-11E1-9B23-00025B00A5A5   (subscribe first, replies and pushes arrive here)
+```
+
+Two facts that shape any connection code: the phone's HeyMelody app holds the vendor channel
+when it is near, and a shut lid means the buds' radio is off — not a failed connection. Both are
+normal states to show, not errors to retry.
 
 ## Code style
 
-- SwiftUI + AppKit only where SwiftUI can't express the platform behavior.
+- SwiftUI, with AppKit only where SwiftUI cannot express the platform behaviour.
 - One type per file, file named after the type. Views are `struct`, small, `#Preview` included.
-- No force-unwraps, no `try!`, no `!` implicitly-unwrapped properties.
-- `@Observable` for model state; no singletons unless the platform requires one.
+- No force-unwraps, no `try!`, no implicitly-unwrapped `!` properties. Failures are values
+  (`Result`, an error state in the model), not crashes.
+- `@Observable` for model state; no singletons unless the platform requires one (CoreBluetooth
+  delegate objects are the usual exception).
+- Main isolation is the default (`SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`). CoreBluetooth
+  calls back on the queue you give its `CBCentralManager`: keep the delegate in its own type and
+  hop to the main actor, instead of scattering `nonisolated`.
 - Accessibility is part of done: labels for icon-only controls, Dynamic Type, keyboard access.
-- Strings user-visible and localizable; `String(localized:)` when text grows past the skeleton.
+- User-visible text is localizable; use `String(localized:)` once text grows past the skeleton.
 - No third-party dependencies without asking first; prefer Apple frameworks.
-- Keep the app sandboxed. New capability = new entitlement in `opn3p.entitlements`, documented.
+- Keep the app sandboxed. New capability = new entitlement in `opnb3p.entitlements`, documented here.
 
 ## macOS platform expectations (HIG)
 
-- Menu bar gets every command; window is resizable; no UI that assumes a fixed size.
+- Every command in the menu bar; window resizable; no UI that assumes a fixed size.
 - Single window: `CommandGroup(replacing: .newItem)` stays empty until multi-window is a real feature.
-- Settings live in a `Settings` scene (⌘,), not in the main window, once preferences exist.
-- Respect system appearance (light/dark), accent color, and reduced motion.
+- Preferences belong in a `Settings` scene (⌘,), not the main window, once there are any.
+- Respect system appearance, accent color, and Reduce Motion.
+- Menu bar extra (`MenuBarExtra`) only if the app must be reachable with no window open.
+
+## Decisions
+
+Settled 2026-10-27; revisit only with a reason.
+
+- **Ad-hoc signing, macOS 26.0, `com.s1m0n38.opnb3p`.** A team is needed to distribute; a lower
+  deployment target trades API availability for machines this app will not run on.
+- **Committed `project.pbxproj`, no XcodeGen.** The synchronized group needs no edits per file;
+  generation only pays off with many targets or deterministic CI.
+- **Attached Xcode bridge by default, headless for batch runs.** Approval lives in Xcode, so
+  attached is where a surprise is visible; headless is for build/test sweeps.
+- **Tests arrive with the first model type.** An empty test target is ceremony that runs nothing.
+- **Only `xcode-mcp` is project-local.** `grilling` and `writing-for-agents` are generic and live
+  in `~/.agents/skills/`.
 
 ## Commits
 
@@ -73,13 +120,16 @@ chore(mcp): pin xcode bridge exposure
 docs: document signing setup
 ```
 
-One logical change per commit; body explains *why* when the subject can't. Never commit
+One logical change per commit; the body explains *why* when the subject cannot. Never commit
 `.build/`, `xcuserdata/`, or `.xcode-skills/`.
 
 ## Skills
 
-- `grilling` — run it before large or ambiguous changes; it turns open decisions into a
+- `xcode-mcp` (here, `.agents/skills/`) — Apple's Xcode MCP: how to batch tool calls through
+  `codemode`, the approval handshake, attached vs headless, the CLI fallback.
+- `grilling` (global) — run it before large or ambiguous changes; it turns open decisions into a
   numbered round of questions with recommendations.
-- `xcode-mcp` — how to drive Apple's Xcode MCP server from pi.
-- Apple's own Xcode skills (SwiftUI specialist, App Intents, testing) are not vendored:
-  `xcrun agent skills export --output-dir .xcode-skills` then read the relevant `SKILL.md`.
+- `writing-for-agents` (global) — the rules for writing or pruning a skill, this file, or any doc
+  an agent consumes. Read it before adding a skill.
+- Apple's own Xcode skills are not vendored: `xcrun agent skills export --output-dir .xcode-skills`
+  (gitignored), then read the relevant `SKILL.md`.
