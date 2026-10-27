@@ -6,7 +6,7 @@ TESTS   := opnb3pTests
 XC := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS,arch=arm64' -derivedDataPath $(DD)
 
 .DEFAULT_GOAL := help
-.PHONY: help build release run test analyze clean open logs
+.PHONY: help build release run test analyze clean open logs mock
 
 help:  ## list targets
 	@echo "opnb3p — make <target>"
@@ -44,3 +44,6 @@ open:  ## open the project in Xcode
 
 logs:  ## stream the running app's unified log (Ctrl-C to stop)
 	@log stream --process opnb3p --level debug --style compact
+
+mock:  ## re-render styleguide/symbols.json to mock-light/dark.png
+	@swift styleguide/render.swift

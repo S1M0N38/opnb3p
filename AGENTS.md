@@ -39,6 +39,7 @@ opnb3p/
   Assets.xcassets/         asset catalog (AppIcon placeholder, no artwork yet)
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
+styleguide/                agreed symbols and rules; `make mock` redraws the reference renders
 ```
 
 `project.pbxproj` uses `PBXFileSystemSynchronizedRootGroup`: files added under `opnb3p/` are
@@ -81,6 +82,8 @@ normal states to show, not errors to retry.
   calls back on the queue you give its `CBCentralManager`: keep the delegate in its own type and
   hop to the main actor, instead of scattering `nonisolated`.
 - Accessibility is part of done: labels for icon-only controls, Dynamic Type, keyboard access.
+- Symbols and their pairing follow `styleguide/README.md`; a new glyph is added to
+  `styleguide/symbols.json` (then `make mock`), not invented inline.
 - User-visible text is localizable; use `String(localized:)` once text grows past the skeleton.
 - No third-party dependencies without asking first; prefer Apple frameworks.
 - Keep the app sandboxed. New capability = new entitlement in `opnb3p.entitlements`, documented here.
