@@ -28,3 +28,6 @@ Packages/
 # Local tool state
 .env
 .env.*
+
+# Session transcripts
+conversation-to-resume.jsonl
