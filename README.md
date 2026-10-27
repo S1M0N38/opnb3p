@@ -22,7 +22,7 @@ in the sibling repo `../buds`.
 make          # list targets
 make run      # build + launch
 make test     # test suite (nothing to run until a test target exists)
-make icon     # compile and preview the app icon
+make icon     # validate the icon, then render every appearance
 ```
 
 The targets wrap `xcodebuild` with this project's scheme and destination — read `Makefile`.

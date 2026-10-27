@@ -74,14 +74,30 @@ normal states to show, not errors to retry.
 ## App icon
 
 `opnb3p/AppIcon.icon` is the source of truth: `icon.json` plus flat SVG layers in `Assets/`, which
-the system composites with Liquid Glass at render time. `make icon` runs `actool` and leaves a
-preview PNG in `.build/icon/`; a normal build compiles the same bundle, so no project entry is
-needed. Editing the icon means editing the SVG, not the compiled `Assets.car`.
+the system composites with Liquid Glass at render time. `make icon` runs `actool` (the validator),
+then renders the package in every appearance with Icon Composer's `ictool` into
+`.build/icon/render/`. A normal build compiles the same bundle, so no project entry is needed.
+Editing the icon means editing the SVG, not the compiled `Assets.car`.
 
-Rules that bite: layers are transparent (the background is the document `fill`), at most four
-groups, no SF Symbols and no Apple product shapes, and dark, tinted and clear appearances get
-reviewed in Icon Composer before the icon counts as done. Monochrome brightness is derived from
-the layer colors, so a colored icon goes grey there unless the mono fills are set.
+Rules that bite:
+
+- **Four groups, maximum.** `actool` rejects a fifth visible group; `ictool` renders it happily, so
+  only `make icon` tells you the truth. The two seam bands and the LED share one non-specular
+  `Details` group for this reason.
+- **First group in `icon.json` is the front-most**, and inside a group the first layer is. Verified
+  against `ictool`; it is the opposite of the order Icon Composer's docs read in.
+- **Layer gradients live on the layer** (`"fill": {"linear-gradient": [...]}`), not in the SVG —
+  that is the point of Icon Composer. A gradient ending at `0.0` alpha still leaves a hairline; end
+  at `0.01`.
+- **The seam bands are quadratic paths**, not rectangles: they follow the lid's domed bottom edge.
+  Straight bands drift off the curve at the sides and read as a stripe laid over the case.
+- **No specular layer inside the lid group.** A gloss or highlight layer in the same group picks up
+  a bright rim from the glass engine on its own edge; it needs its own non-specular group, which
+  costs one of the four.
+- Layers are transparent (the background is the document `fill`), no SF Symbols, no Apple product
+  shapes, and default, dark, clear and tinted get reviewed before the icon counts as done.
+  Monochrome brightness is derived from the layer colors, so a colored icon goes grey there unless
+  the mono fills are set — currently they are not, and clear light is the weakest rendition.
 
 ## Code style
 
