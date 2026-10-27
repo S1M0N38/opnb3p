@@ -8,6 +8,12 @@ Guidance for coding agents (pi) working in this repository.
 noise control, EQ, BassWave, gestures, battery, find-my-buds — the settings the HeyMelody
 phone app owns on Android, which macOS has no way to reach.
 
+**One model only.** Every byte, option list and quirk is specific to `0x064414` on firmware
+`155.155.100`. There is no product abstraction to keep, and no reason to write one. Features
+other OnePlus models have (Zen mode, AI Translate, Spotify Tap, GMN) store on this firmware but
+never dispatch, so the UI must not offer them: an option list is a fact about this device, not a
+guess.
+
 State: hello-world skeleton, no Bluetooth code yet. The checkout directory is still
 `~/Developer/opn3p` (typo in the folder name, kept deliberately; the project is `opnb3p`).
 
@@ -98,6 +104,11 @@ Rules that bite:
   shapes, and default, dark, clear and tinted get reviewed before the icon counts as done.
   Monochrome brightness is derived from the layer colors, so a colored icon goes grey there unless
   the mono fills are set — currently they are not, and clear light is the weakest rendition.
+- **The field is measured, not invented.** Default is Apple's own icon paper, `#FFFFFF → #ECECEC`
+  (sampled from Safari's `AppIconUpdated.icns` on this machine, identical in Reminders, Photos and
+  Preview); dark is neutral `#0C0C0E → #1D1D21`. Both live in `fill-specializations`. The pale body
+  is only 1.8:1 against the paper, so at 16–32 px its bottom edge is carried by the lid's shadow
+  alone; deepening the body for the light appearance is the known fix if that ever reads too faint.
 
 ## Code style
 
