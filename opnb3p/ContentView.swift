@@ -8,10 +8,10 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
 
-            Text("Hello, opn3p")
+            Text("Hello, opnb3p")
                 .font(.title2.weight(.semibold))
 
-            Text("Headphone configuration starts here.")
+            Text("OnePlus Nord Buds 3 Pro configuration starts here.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
