@@ -31,6 +31,7 @@ not a dependency: nothing here imports it.
 
 ```
 opnb3p.xcodeproj/          project (synchronized folder group — new files compile automatically)
+Makefile                   the build/run/test loop
 opnb3p/
   opnb3pApp.swift          @main App, scenes, commands
   ContentView.swift        root view
@@ -45,17 +46,14 @@ compiled without editing the project. Do not hand-add `PBXBuildFile` entries.
 
 ## Build, run, test
 
-Prefer Apple's Xcode MCP (skill `.agents/skills/xcode-mcp/SKILL.md`) — it builds, renders
-previews and returns diagnostics for the open project. CLI fallback:
+`make` is the terminal loop; run it with no arguments to list the targets (build, run, test,
+analyze, clean). `make test` explains what is missing until the first test target exists.
 
-```bash
-xcodebuild -project opnb3p.xcodeproj -scheme opnb3p -configuration Debug \
-  -derivedDataPath .build build
-open .build/Build/Products/Debug/opnb3p.app
-```
+Use Apple's Xcode MCP (skill `.agents/skills/xcode-mcp/SKILL.md`) for previews and structured
+diagnostics: `BuildProject` returns errors with file and line, `RenderPreview` a snapshot.
 
-One build path per iteration — MCP builds land in `~/Library/Developer/Xcode/DerivedData`,
-CLI builds in `.build`; running both at once makes the result you read ambiguous.
+One builder per iteration — MCP builds land in `~/Library/Developer/Xcode/DerivedData`, make
+builds in `.build/`; two builds at once make the result you read ambiguous.
 
 ## Device link
 

@@ -19,17 +19,19 @@ in the sibling repo `../buds`.
 ## Build and run
 
 ```bash
-xcodebuild -project opnb3p.xcodeproj -scheme opnb3p -configuration Debug \
-  -derivedDataPath .build build
-open .build/Build/Products/Debug/opnb3p.app
+make          # list targets
+make run      # build + launch
+make test     # test suite (nothing to run until a test target exists)
 ```
 
+The targets wrap `xcodebuild` with this project's scheme and destination — read `Makefile`.
 Or open `opnb3p.xcodeproj` in Xcode and press ⌘R.
 
 ## Project layout
 
 ```
 opnb3p.xcodeproj/     Xcode project (synchronized folder group)
+Makefile              the build/run/test loop
 opnb3p/               app sources, asset catalog, sandbox + bluetooth entitlements
 .pi/mcp.json          project-scoped MCP: Apple Xcode tools via xcrun mcpbridge
 .agents/skills/       xcode-mcp (the only project-local skill)

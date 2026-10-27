@@ -53,15 +53,9 @@ in `structuredContent.previewSnapshotPath`.
 
 ## Fallback
 
-When the bridge is down, the CLI is the same app with the same settings:
-
-```bash
-xcodebuild -project opnb3p.xcodeproj -scheme opnb3p -configuration Debug \
-  -derivedDataPath .build build
-```
-
-Pick one builder per iteration: MCP builds into `~/Library/Developer/Xcode/DerivedData`, the CLI
-into `.build`.
+`make build` / `make run` — the Makefile carries the scheme, destination and `.build/` derived
+data. Pick one builder per iteration: MCP builds into `~/Library/Developer/Xcode/DerivedData`,
+make builds into `.build/`.
 
 ## Gotchas
 
