@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "xcode": {
+      "command": "xcrun",
+      "args": ["mcpbridge"],
+      "exposure": "deferred",
+      "description": "Apple's built-in Xcode tools: project navigator edits, build, test, SwiftUI previews and Apple documentation search"
+    }
+  }
+}
