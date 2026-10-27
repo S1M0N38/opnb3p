@@ -19,7 +19,8 @@ this Mac's SF Symbols catalog.
 - **Icon plus word for anything unfamiliar.** Multipoint, LHDC, wear detection fail the
   "recognizable without a legend" test, so they never appear as a bare glyph.
 - **No SF Symbols in the app icon.** Apple forbids symbols — and images confusingly similar — in
-  app icons and logos. The icon is custom artwork, built in Icon Composer.
+  app icons and logos. The icon is original artwork in `opnb3p/AppIcon.icon` (edit the SVG layers,
+  then `make icon`), built in Icon Composer's format, never an SF Symbol.
 - **Accessibility.** `.accessibilityLabel` on icon-only controls, `.accessibilityHidden(true)` on
   decorative glyphs.
 

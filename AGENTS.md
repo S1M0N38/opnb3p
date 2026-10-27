@@ -33,10 +33,11 @@ not a dependency: nothing here imports it.
 opnb3p.xcodeproj/          project (synchronized folder group — new files compile automatically)
 Makefile                   the build/run/test loop
 opnb3p/
+  AppIcon.icon/            app icon source: icon.json + editable SVG layers
   opnb3pApp.swift          @main App, scenes, commands
   ContentView.swift        root view
   opnb3p.entitlements      sandbox + bluetooth
-  Assets.xcassets/         asset catalog (AppIcon placeholder, no artwork yet)
+  Assets.xcassets/         asset catalog (the icon is not here; it is AppIcon.icon)
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
 styleguide/                agreed symbols and rules; `make mock` redraws the reference renders
@@ -69,6 +70,18 @@ service  0000079A-D102-11E1-9B23-00025B00A5A5
 Two facts that shape any connection code: the phone's HeyMelody app holds the vendor channel
 when it is near, and a shut lid means the buds' radio is off — not a failed connection. Both are
 normal states to show, not errors to retry.
+
+## App icon
+
+`opnb3p/AppIcon.icon` is the source of truth: `icon.json` plus flat SVG layers in `Assets/`, which
+the system composites with Liquid Glass at render time. `make icon` runs `actool` and leaves a
+preview PNG in `.build/icon/`; a normal build compiles the same bundle, so no project entry is
+needed. Editing the icon means editing the SVG, not the compiled `Assets.car`.
+
+Rules that bite: layers are transparent (the background is the document `fill`), at most four
+groups, no SF Symbols and no Apple product shapes, and dark, tinted and clear appearances get
+reviewed in Icon Composer before the icon counts as done. Monochrome brightness is derived from
+the layer colors, so a colored icon goes grey there unless the mono fills are set.
 
 ## Code style
 

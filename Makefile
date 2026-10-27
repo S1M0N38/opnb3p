@@ -6,7 +6,7 @@ TESTS   := opnb3pTests
 XC := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS,arch=arm64' -derivedDataPath $(DD)
 
 .DEFAULT_GOAL := help
-.PHONY: help build release run test analyze clean open logs mock
+.PHONY: help build release run test analyze clean open logs mock icon
 
 help:  ## list targets
 	@echo "opnb3p — make <target>"
@@ -47,3 +47,12 @@ logs:  ## stream the running app's unified log (Ctrl-C to stop)
 
 mock:  ## re-render styleguide/symbols.json to mock-light/dark.png
 	@swift styleguide/render.swift
+
+icon:  ## compile AppIcon.icon with actool (validates the icon bundle)
+	@rm -rf $(DD)/icon && mkdir -p $(DD)/icon
+	@xcrun actool opnb3p/AppIcon.icon --compile $(DD)/icon \
+		--platform macosx --minimum-deployment-target 26.0 --app-icon AppIcon \
+		--output-partial-info-plist $(DD)/icon/partial.plist \
+		--output-format human-readable-text
+	@sips -s format png $(DD)/icon/AppIcon.icns --out $(DD)/icon/AppIcon.png >/dev/null
+	@echo "icons: $(DD)/icon/AppIcon.png" 
