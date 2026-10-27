@@ -1,19 +1,84 @@
 {
   "fill": {
-    "automatic-gradient": "display-p3:0.078,0.125,0.235,1.00000"
+    "linear-gradient": [
+      "srgb:0.05098,0.09020,0.18824,1.00000",
+      "srgb:0.11765,0.18824,0.33333,1.00000"
+    ]
   },
   "groups": [
     {
-      "name": "bud",
-      "specular": true,
+      "name": "Details",
+      "specular": false,
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.65
+        "kind": "none",
+        "opacity": 0.0
       },
       "layers": [
         {
-          "name": "bud",
-          "image-name": "01-bud.svg"
+          "name": "LED",
+          "image-name": "06-led.svg"
+        },
+        {
+          "name": "Seam light",
+          "image-name": "05-seam-light.svg"
+        },
+        {
+          "name": "Seam dark",
+          "image-name": "04-seam-dark.svg"
+        }
+      ]
+    },
+    {
+      "name": "Lid",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "layers": [
+        {
+          "name": "Lid",
+          "image-name": "03-lid.svg",
+          "fill": {
+            "linear-gradient": [
+              "srgb:0.24314,0.56078,0.52549,1.00000",
+              "srgb:0.10980,0.34118,0.31765,1.00000"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flecks",
+      "specular": false,
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.0
+      },
+      "layers": [
+        {
+          "name": "Flecks",
+          "image-name": "02-flecks.svg"
+        }
+      ]
+    },
+    {
+      "name": "Body",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "layers": [
+        {
+          "name": "Body",
+          "image-name": "01-body.svg",
+          "fill": {
+            "linear-gradient": [
+              "srgb:0.73725,0.88627,0.85882,1.00000",
+              "srgb:0.52941,0.74902,0.71765,1.00000"
+            ]
+          }
         }
       ]
     }
