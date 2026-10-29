@@ -15,12 +15,15 @@ struct SoundPane: View {
                 }
 
                 if model.noiseMode == .cancellation {
-                    Picker("Strength", selection: $model.noiseLevel) {
-                        ForEach(BudsModel.NoiseLevel.allCases) { level in
-                            Text(level.rawValue).tag(level)
-                        }
+                    LabeledContent("Strength") {
+                        GlassSegmentedControl(
+                            options: BudsModel.NoiseLevel.allCases,
+                            title: \.rawValue,
+                            selection: $model.noiseLevel
+                        )
+                        .frame(width: 240)
+                        .accessibilityLabel("Strength")
                     }
-                    .pickerStyle(.segmented)
                 }
             } header: {
                 Text("Noise control")
