@@ -15,7 +15,9 @@ struct SoundPane: View {
                 }
 
                 if model.noiseMode == .cancellation {
-                    LabeledContent("Strength") {
+                    HStack(spacing: 16) {
+                        Text("Strength")
+                        Spacer(minLength: 24)
                         GlassSegmentedControl(
                             options: BudsModel.NoiseLevel.allCases,
                             title: \.rawValue,
