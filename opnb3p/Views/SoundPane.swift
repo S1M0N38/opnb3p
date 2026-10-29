@@ -5,57 +5,33 @@ struct SoundPane: View {
     @Bindable var model: BudsModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The mode is the rare, consequential choice, so it collapses into one pop-up
-    /// row. Strength is the part people change often, so it is a direct control that
-    /// exists only while cancellation is on — no disabled control, no hint.
-    private let controlWidth: CGFloat = 240
-
     var body: some View {
         Form {
             Section {
-                VStack(spacing: 0) {
-                    HStack(spacing: 16) {
-                        Text("Mode")
-                        Spacer(minLength: 24)
-                        Picker("Mode", selection: $model.noiseMode) {
-                            ForEach(BudsModel.NoiseMode.allCases) { mode in
-                                Text(mode.rawValue).tag(mode)
-                            }
-                        }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
-                        .frame(width: controlWidth, alignment: .trailing)
-                    }
-                    .padding(.vertical, 10)
-
-                    if model.noiseMode == .cancellation {
-                        Divider()
-
-                        HStack(spacing: 16) {
-                            Text("Strength")
-                            Spacer(minLength: 24)
-                            Picker("Strength", selection: $model.noiseLevel) {
-                                ForEach(BudsModel.NoiseLevel.allCases) { level in
-                                    Text(level.rawValue).tag(level)
-                                }
-                            }
-                            .labelsHidden()
-                            .pickerStyle(.segmented)
-                            .frame(width: controlWidth)
-                        }
-                        .padding(.vertical, 10)
+                Picker("Mode", selection: $model.noiseMode) {
+                    ForEach(BudsModel.NoiseMode.allCases) { mode in
+                        Text(mode.rawValue).tag(mode)
                     }
                 }
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.noiseMode)
+
+                if model.noiseMode == .cancellation {
+                    Picker("Strength", selection: $model.noiseLevel) {
+                        ForEach(BudsModel.NoiseLevel.allCases) { level in
+                            Text(level.rawValue).tag(level)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
             } header: {
                 Text("Noise control")
             }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.noiseMode)
 
             Section {
-                VStack(spacing: 0) {
-                    listeningRow("Game mode", isOn: $model.gameMode)
-                    listeningRow("Auto play/pause", isOn: $model.autoPlayPause)
-                }
+                Toggle("Game mode", isOn: $model.gameMode)
+                    .toggleStyle(.switch)
+                Toggle("Auto play/pause", isOn: $model.autoPlayPause)
+                    .toggleStyle(.switch)
             } header: {
                 Text("Listening")
             }
@@ -104,20 +80,6 @@ struct SoundPane: View {
             }
         }
         .formStyle(.grouped)
-    }
-
-    /// Two independent switches are peers: one unbroken card, no divider, and the
-    /// switch rail shares the control column of the noise card above.
-    private func listeningRow(_ title: String, isOn: Binding<Bool>) -> some View {
-        HStack(spacing: 16) {
-            Text(title)
-            Spacer(minLength: 24)
-            Toggle(title, isOn: isOn)
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .accessibilityLabel(title)
-        }
-        .padding(.vertical, 12)
     }
 
     private var customCurve: some View {
