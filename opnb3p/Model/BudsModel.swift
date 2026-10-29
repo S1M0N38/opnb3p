@@ -67,7 +67,6 @@ final class BudsModel {
     var autoPlayPause: Bool
     var dualConnect: Bool
     var eqPreset: EQPreset
-    var customName = "Custom1"
     var gains = [6, 0, -5, 0, 0, 0]
     var bassOn: Bool
     var bass: Int

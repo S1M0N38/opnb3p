@@ -50,83 +50,56 @@ struct SoundPane: View {
                     }
                 }
                 .padding(.vertical, 3)
+
+                if model.eqPreset == .custom {
+                    EQCurveEditor(gains: $model.gains)
+                        .padding(.horizontal, 3)
+                        .padding(.vertical, 16)
+                }
+
+                VStack(spacing: 0) {
+                    HStack(spacing: 16) {
+                        Text("BassWave™")
+                        Spacer(minLength: 24)
+                        Toggle("BassWave", isOn: $model.bassOn)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .accessibilityLabel("BassWave")
+                    }
+                    .frame(height: 43)
+
+                    if model.bassOn {
+                        HStack(spacing: 16) {
+                            Text("Level")
+                                .padding(.leading, 26)
+                            Spacer(minLength: 24)
+                            HStack(spacing: 10) {
+                                Slider(
+                                    value: Binding(
+                                        get: { Double(model.bass) },
+                                        set: { model.bass = Int($0) }
+                                    ),
+                                    in: -10...10,
+                                    step: 1
+                                )
+                                .frame(width: 220)
+                                Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 32, alignment: .trailing)
+                            }
+                        }
+                        .frame(height: 43)
+                    }
+                }
+                .padding(.horizontal, 3)
             } header: {
                 Text("Equaliser")
-            } footer: {
-                Text("Three presets and one custom slot on this device.")
-            }
-
-            if model.eqPreset == .custom {
-                customCurve
-            }
-
-            Section {
-                Toggle("BassWave", isOn: $model.bassOn)
-                    .toggleStyle(.switch)
-                    .padding(.vertical, 3)
-                if model.bassOn {
-                    LabeledContent("Level") {
-                        HStack(spacing: 10) {
-                            Slider(
-                                value: Binding(
-                                    get: { Double(model.bass) },
-                                    set: { model.bass = Int($0) }
-                                ),
-                                in: -10...10,
-                                step: 1
-                            )
-                            .frame(width: 240)
-                            Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
-                                .monospacedDigit()
-                                .frame(width: 40, alignment: .trailing)
-                        }
-                    }
-                    .padding(.vertical, 3)
-                }
-            } header: {
-                Text("Bass")
-            } footer: {
-                Text("The slider is the -10 to +10 range the buds report.")
             }
         }
         .formStyle(.grouped)
     }
 
-    private var customCurve: some View {
-        Section {
-            LabeledContent("Name") {
-                TextField("", text: $model.customName)
-                    .textFieldStyle(.roundedBorder)
-                    .labelsHidden()
-                    .frame(width: 220)
-                    .accessibilityLabel("Curve name")
-            }
-            .padding(.vertical, 3)
-            ForEach(BudsModel.bands.indices, id: \.self) { index in
-                LabeledContent(BudsModel.bands[index]) {
-                    HStack(spacing: 10) {
-                        Slider(
-                            value: Binding(
-                                get: { Double(model.gains[index]) },
-                                set: { model.gains[index] = Int($0) }
-                            ),
-                            in: -6...6,
-                            step: 1
-                        )
-                        .frame(width: 240)
-                        Text(model.gains[index] > 0 ? "+\(model.gains[index]) dB" : "\(model.gains[index]) dB")
-                            .monospacedDigit()
-                            .frame(width: 56, alignment: .trailing)
-                    }
-                }
-                .padding(.vertical, 3)
-            }
-        } header: {
-            Text("Custom curve")
-        } footer: {
-            Text("Six bands, ×6 dB. Both limits come from the firmware, not from us.")
-        }
-    }
 }
 
 #Preview("Preset") {
@@ -134,7 +107,7 @@ struct SoundPane: View {
         .frame(width: 800, height: 560)
 }
 
-#Preview("Custom curve") {
+#Preview("Custom") {
     SoundPane(model: {
         let model = BudsModel(snapshot: .connected)
         model.eqPreset = .custom
