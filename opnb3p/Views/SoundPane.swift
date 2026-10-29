@@ -41,7 +41,6 @@ struct SoundPane: View {
                             }
                             .labelsHidden()
                             .pickerStyle(.segmented)
-                            .controlSize(.large)
                             .frame(width: controlWidth)
                         }
                         .padding(.vertical, 10)
