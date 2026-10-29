@@ -18,7 +18,7 @@ const [t] = await searchTools("build project", { namespace: "mcp__xcode" })
 // t.description holds the TypeScript declaration: exact name and argument shape
 
 const ws = await tools.mcp__xcode__XcodeOpenWorkspace({
-  path: "/Users/you/Developer/opn3p/opnb3p.xcodeproj",
+  path: "/Users/you/Developer/projects/opnb3p/opnb3p.xcodeproj",
 })
 const build = await tools.mcp__xcode__BuildProject({
   workspaceIdentifier: ws.structuredContent.workspaceIdentifier,

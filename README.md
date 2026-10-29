@@ -5,11 +5,11 @@ battery. The settings otherwise only exist inside the HeyMelody phone app, which
 
 Status: hello-world skeleton. No Bluetooth code yet.
 
-> The checkout directory is `~/Developer/opn3p` (typo in the folder name, kept). The project,
-> target, product and bundle are all `opnb3p`.
+> The checkout directory is `~/Developer/projects/opnb3p`; project, target, product and bundle
+> are all `opnb3p`.
 
 Prior reverse-engineering of this model — wire format, firmware container, a working CLI — lives
-in the sibling repo `../buds`.
+in the sibling repo `../../buds`.
 
 ## Requirements
 

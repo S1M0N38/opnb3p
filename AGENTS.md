@@ -14,13 +14,13 @@ other OnePlus models have (Zen mode, AI Translate, Spotify Tap, GMN) store on th
 never dispatch, so the UI must not offer them: an option list is a fact about this device, not a
 guess.
 
-State: hello-world skeleton, no Bluetooth code yet. The checkout directory is still
-`~/Developer/opn3p` (typo in the folder name, kept deliberately; the project is `opnb3p`).
+State: hello-world skeleton, no Bluetooth code yet. The checkout directory is
+`~/Developer/projects/opnb3p`; project, target, product and bundle are all `opnb3p`.
 
-**Prior research lives in `../buds`** — a private repo with a working CLI and menu-bar app for
-this exact model. Read `../buds/docs/protocol.md` before designing anything that touches the
-device, and `../buds/app/README.md` for the hardware caveats already paid for. It is reference,
-not a dependency: nothing here imports it.
+**Prior research lives in `../../buds`** (`~/Developer/buds`) — a private repo with a working CLI
+and menu-bar app for this exact model. Read `../../buds/docs/protocol.md` before designing
+anything that touches the device, and `../../buds/app/README.md` for the hardware caveats already
+paid for. It is reference, not a dependency: nothing here imports it.
 
 ## Toolchain
 
