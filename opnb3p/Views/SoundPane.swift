@@ -77,10 +77,9 @@ struct SoundPane: View {
                                 Slider(
                                     value: Binding(
                                         get: { Double(model.bass) },
-                                        set: { model.bass = Int($0) }
+                                        set: { model.bass = Int($0.rounded()) }
                                     ),
-                                    in: -10...10,
-                                    step: 1
+                                    in: -10...10
                                 )
                                 .frame(width: 220)
                                 Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
