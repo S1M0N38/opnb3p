@@ -1,0 +1,126 @@
+import Foundation
+import Observation
+
+/// The editable state of one connected pair.
+///
+/// `snapshot` is what the link reported and stays read-only until CoreBluetooth
+/// can write it back; everything else is what the UI is editing. Nothing here
+/// reaches the device yet.
+@Observable
+final class BudsModel {
+    enum Pane: String, CaseIterable, Identifiable {
+        case overview = "Overview"
+        case sound = "Sound"
+        case connections = "Connections"
+        case gestures = "Gestures"
+
+        var id: String { rawValue }
+
+        var symbol: String {
+            switch self {
+            case .overview: "earbuds"
+            case .sound: "waveform"
+            case .connections: "person.2.wave.2"
+            case .gestures: "hand.tap"
+            }
+        }
+    }
+
+    /// Off and Transparency are modes; the three levels only exist under cancellation.
+    enum NoiseMode: String, CaseIterable, Identifiable {
+        case off = "Off"
+        case transparency = "Transparency"
+        case cancellation = "Noise cancellation"
+
+        var id: String { rawValue }
+    }
+
+    enum NoiseLevel: String, CaseIterable, Identifiable {
+        case low = "Low"
+        case medium = "Medium"
+        case deep = "Deep"
+
+        var id: String { rawValue }
+    }
+
+    enum EQPreset: String, CaseIterable, Identifiable {
+        case balanced = "Balanced"
+        case clearVocals = "Clear Vocals"
+        case bass = "Bass"
+        case custom = "Custom"
+
+        var id: String { rawValue }
+    }
+
+    /// The six bands the firmware applies, and the only six it accepts.
+    static let bands = ["62 Hz", "250 Hz", "1 kHz", "4 kHz", "8 kHz", "16 kHz"]
+
+    private(set) var snapshot: BudsSnapshot
+
+    var profiles: [GestureProfile]
+    var leftProfileID: GestureProfile.ID
+    var rightProfileID: GestureProfile.ID
+    var ringing = false
+    var noiseMode: NoiseMode
+    var noiseLevel: NoiseLevel
+    var gameMode: Bool
+    var autoPlayPause: Bool
+    var dualConnect: Bool
+    var eqPreset: EQPreset
+    var customName = "Custom1"
+    var gains = [6, 0, -5, 0, 0, 0]
+    var bassOn: Bool
+    var bass: Int
+
+    init(snapshot: BudsSnapshot) {
+        let library = BudsSnapshot.profiles
+
+        self.snapshot = snapshot
+        self.profiles = library
+        self.leftProfileID = library[0].id
+        self.rightProfileID = library[1].id
+        self.gameMode = snapshot.gameMode
+        self.autoPlayPause = snapshot.autoPlayPause
+        self.dualConnect = snapshot.multipoint
+        self.eqPreset = EQPreset(rawValue: snapshot.eq) ?? .balanced
+        self.bassOn = snapshot.bass != 0
+        self.bass = snapshot.bass
+
+        switch snapshot.noise {
+        case .off:
+            self.noiseMode = .off
+            self.noiseLevel = .deep
+        case .transparency:
+            self.noiseMode = .transparency
+            self.noiseLevel = .deep
+        case .low:
+            self.noiseMode = .cancellation
+            self.noiseLevel = .low
+        case .medium:
+            self.noiseMode = .cancellation
+            self.noiseLevel = .medium
+        case .deep:
+            self.noiseMode = .cancellation
+            self.noiseLevel = .deep
+        }
+    }
+
+    func addProfile() {
+        profiles.append(GestureProfile(name: "New profile", actions: BudsSnapshot.factoryActions))
+    }
+
+    func duplicate(_ profile: GestureProfile) {
+        var copy = profile
+        copy.id = UUID()
+        copy.name = profile.name + " copy"
+        profiles.append(copy)
+    }
+
+    /// Deleting the profile a bud is using falls back to the first one left.
+    func delete(_ profile: GestureProfile) {
+        profiles.removeAll { $0.id == profile.id }
+        guard let first = profiles.first?.id else { return }
+        if leftProfileID == profile.id { leftProfileID = first }
+        if rightProfileID == profile.id { rightProfileID = first }
+    }
+}

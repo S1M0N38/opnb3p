@@ -2,11 +2,13 @@ import SwiftUI
 
 @main
 struct Opnb3pApp: App {
+    /// Placeholder state until CoreBluetooth lands: the UI edits this model, but
+    /// nothing is sent anywhere yet.
+    @State private var model = BudsModel(snapshot: .connected)
+
     var body: some Scene {
         WindowGroup("opnb3p") {
-            // Design loop scaffolding: swaps the hello-world root for the round-1
-            // review window. Revert to ContentView() when a direction is chosen.
-            DesignGallery()
+            ContentView(model: model)
         }
         .defaultSize(width: 1120, height: 740)
         .commands {

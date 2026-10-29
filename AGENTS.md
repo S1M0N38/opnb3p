@@ -14,8 +14,10 @@ other OnePlus models have (Zen mode, AI Translate, Spotify Tap, GMN) store on th
 never dispatch, so the UI must not offer them: an option list is a fact about this device, not a
 guess.
 
-State: hello-world skeleton, no Bluetooth code yet. The checkout directory is
-`~/Developer/projects/opnb3p`; project, target, product and bundle are all `opnb3p`.
+State: UI skeleton, no Bluetooth code yet. The Round 2 shell is the app: `ContentView` is a
+`NavigationSplitView` over four panes, all editing an `@Observable` `BudsModel` seeded from
+measured sample snapshots. Every edit is local; no write reaches the buds. The checkout
+directory is `~/Developer/projects/opnb3p`; project, target, product and bundle are all `opnb3p`.
 
 **Prior research lives in `../../buds`** (`~/Developer/buds`) — a private repo with a working CLI
 and menu-bar app for this exact model. Read `../../buds/docs/protocol.md` before designing
@@ -41,9 +43,18 @@ Makefile                   the build/run/test loop
 opnb3p/
   AppIcon.icon/            app icon source: icon.json + editable SVG layers
   opnb3pApp.swift          @main App, scenes, commands
-  ContentView.swift        root view
   opnb3p.entitlements      sandbox + bluetooth
   Assets.xcassets/         asset catalog (the icon is not here; it is AppIcon.icon)
+  Model/BudsSnapshot.swift   one measured device read (values from fw155, not guesses)
+  Model/GestureProfile.swift a named set of five gestures for one bud
+  Model/BudsModel.swift      @Observable editable state; the seam CoreBluetooth will feed
+  Model/SampleBuds.swift     measured sample snapshots for previews and the app today
+  Views/ContentView.swift    sidebar + pane switch; the app's single window
+  Views/OverviewPane.swift   case, buds, battery dials, per-bud profile
+  Views/SoundPane.swift      noise control, listening, EQ, BassWave
+  Views/ConnectionsPane.swift link status, firmware, dual connection
+  Views/GesturesPane.swift   the profile library
+  Views/BatteryDial.swift    ring battery level
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
 styleguide/                agreed symbols and rules; `make mock` redraws the reference renders
@@ -147,6 +158,10 @@ Settled 2026-10-27; revisit only with a reason.
 - **Attached Xcode bridge by default, headless for batch runs.** Approval lives in Xcode, so
   attached is where a surprise is visible; headless is for build/test sweeps.
 - **Tests arrive with the first model type.** An empty test target is ceremony that runs nothing.
+- **The Round 2 shell is the app; the design gallery is gone.** Rounds 1 and 2 were scaffolding:
+  R2 was promoted file-per-type into `Model/` and `Views/`, and the gallery, the losing shells and
+  the fixture-only `Design/` folder were deleted. Re-adding a variant gallery means re-adding a
+  throwaway, not a feature.
 - **Only `xcode-mcp` is project-local.** `grilling` and `writing-for-agents` are generic and live
   in `~/.agents/skills/`.
 
