@@ -52,14 +52,12 @@ struct SoundPane: View {
             }
 
             Section {
-                Toggle("Game mode", isOn: $model.gameMode)
-                    .toggleStyle(.switch)
-                Toggle("Auto play/pause", isOn: $model.autoPlayPause)
-                    .toggleStyle(.switch)
+                VStack(spacing: 0) {
+                    listeningRow("Game mode", isOn: $model.gameMode)
+                    listeningRow("Auto play/pause", isOn: $model.autoPlayPause)
+                }
             } header: {
                 Text("Listening")
-            } footer: {
-                Text("Game mode syncs audio with video. Auto play/pause pauses when you take a bud out and resumes when you put it back.")
             }
 
             Section {
@@ -106,6 +104,20 @@ struct SoundPane: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    /// Two independent switches are peers: one unbroken card, no divider, and the
+    /// switch rail shares the control column of the noise card above.
+    private func listeningRow(_ title: String, isOn: Binding<Bool>) -> some View {
+        HStack(spacing: 16) {
+            Text(title)
+            Spacer(minLength: 24)
+            Toggle(title, isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .accessibilityLabel(title)
+        }
+        .padding(.vertical, 12)
     }
 
     private var customCurve: some View {
