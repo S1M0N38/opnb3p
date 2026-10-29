@@ -14,6 +14,13 @@ struct Opnb3pApp: App {
         .commands {
             // Single-window utility: the app owns one window, so drop "New Window".
             CommandGroup(replacing: .newItem) {}
+
+            CommandMenu("Device") {
+                Button(model.ringing ? "Stop Ringing" : "Find My Buds") {
+                    model.ringing.toggle()
+                }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
+            }
         }
     }
 }

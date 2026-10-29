@@ -16,19 +16,24 @@ struct ContentView: View {
             .navigationSplitViewColumnWidth(min: 190, ideal: 200)
         } detail: {
             detail
-                .navigationTitle(pane?.rawValue ?? BudsModel.Pane.overview.rawValue)
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        if pane == .gestures {
-                            Button {
-                                model.addProfile()
-                            } label: {
-                                Label("New profile", systemImage: "plus")
-                            }
-                            .help("Create a gesture profile")
-                        }
-                    }
+        }
+        .navigationTitle(pane?.rawValue ?? BudsModel.Pane.overview.rawValue)
+        .toolbar {
+            if pane == .overview {
+                ToolbarItem(placement: .primaryAction) {
+                    findMyBudsButton
                 }
+            }
+            if pane == .gestures {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        model.addProfile()
+                    } label: {
+                        Label("New profile", systemImage: "plus")
+                    }
+                    .help("Create a gesture profile")
+                }
+            }
         }
         .frame(minWidth: 900, minHeight: 620)
     }
@@ -40,6 +45,19 @@ struct ContentView: View {
         case .connections: ConnectionsPane(model: model)
         case .gestures: GesturesPane(model: model)
         }
+    }
+
+    /// Idle a bell; while the buds ring the same item turns red. No label: the
+    /// hover text names the action, as the `+` on Gestures does.
+    private var findMyBudsButton: some View {
+        Button {
+            model.ringing.toggle()
+        } label: {
+            Image(systemName: model.ringing ? "bell.slash" : "bell")
+                .foregroundStyle(model.ringing ? Color.red : Color.primary)
+        }
+        .help(model.ringing ? "Stop ringing" : "Find my buds")
+        .accessibilityLabel(model.ringing ? "Stop ringing" : "Find my buds")
     }
 }
 

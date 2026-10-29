@@ -55,32 +55,6 @@ struct OverviewPane: View {
             } header: {
                 Text("Buds and case")
             }
-
-            Section {
-                Group {
-                    if model.ringing {
-                        Button {
-                            model.ringing = false
-                        } label: {
-                            Label("Stop ringing", systemImage: "bell.slash.fill")
-                        }
-                        .tint(.red)
-                        .buttonStyle(.borderedProminent)
-                    } else {
-                        Button {
-                            model.ringing = true
-                        } label: {
-                            Label("Find my buds", systemImage: "bell")
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                }
-                .controlSize(.large)
-            } header: {
-                Text("Find my buds")
-            } footer: {
-                Text("The buds ring for 30 s, or until you stop them here. A shut lid turns their radio off, so they cannot answer.")
-            }
         }
         .formStyle(.grouped)
     }
