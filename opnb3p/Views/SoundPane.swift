@@ -3,32 +3,52 @@ import SwiftUI
 /// Noise control, listening behaviour, equaliser and BassWave.
 struct SoundPane: View {
     @Bindable var model: BudsModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The mode is the rare, consequential choice, so it collapses into one pop-up
+    /// row. Strength is the part people change often, so it is a direct control that
+    /// exists only while cancellation is on — no disabled control, no hint.
+    private let controlWidth: CGFloat = 190
 
     var body: some View {
         Form {
             Section {
-                HStack(spacing: 12) {
-                    Picker("Mode", selection: $model.noiseMode) {
-                        ForEach(BudsModel.NoiseMode.allCases) { mode in
-                            Text(mode.rawValue).tag(mode)
+                VStack(spacing: 0) {
+                    HStack(spacing: 16) {
+                        Text("Mode")
+                        Spacer(minLength: 24)
+                        Picker("Mode", selection: $model.noiseMode) {
+                            ForEach(BudsModel.NoiseMode.allCases) { mode in
+                                Text(mode.rawValue).tag(mode)
+                            }
                         }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .frame(width: controlWidth, alignment: .trailing)
                     }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
+                    .padding(.vertical, 10)
 
-                    Picker("Level", selection: $model.noiseLevel) {
-                        ForEach(BudsModel.NoiseLevel.allCases) { level in
-                            Text(level.rawValue).tag(level)
+                    if model.noiseMode == .cancellation {
+                        Divider()
+
+                        HStack(spacing: 16) {
+                            Text("Strength")
+                            Spacer(minLength: 24)
+                            Picker("Strength", selection: $model.noiseLevel) {
+                                ForEach(BudsModel.NoiseLevel.allCases) { level in
+                                    Text(level.rawValue).tag(level)
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.segmented)
+                            .frame(width: controlWidth)
                         }
+                        .padding(.vertical, 10)
                     }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .disabled(model.noiseMode != .cancellation)
                 }
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.noiseMode)
             } header: {
                 Text("Noise control")
-            } footer: {
-                Text("A bud has to be in an ear for a change to be audible.")
             }
 
             Section {

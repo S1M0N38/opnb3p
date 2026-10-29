@@ -6,7 +6,12 @@ import SwiftUI
 /// link exists.
 struct ContentView: View {
     @Bindable var model: BudsModel
-    @State private var pane: BudsModel.Pane? = .overview
+    @State private var pane: BudsModel.Pane?
+
+    init(model: BudsModel, startPane: BudsModel.Pane = .overview) {
+        self.model = model
+        _pane = State(initialValue: startPane)
+    }
 
     var body: some View {
         NavigationSplitView {
