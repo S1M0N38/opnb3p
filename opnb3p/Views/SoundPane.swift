@@ -8,7 +8,7 @@ struct SoundPane: View {
     /// The mode is the rare, consequential choice, so it collapses into one pop-up
     /// row. Strength is the part people change often, so it is a direct control that
     /// exists only while cancellation is on — no disabled control, no hint.
-    private let controlWidth: CGFloat = 190
+    private let controlWidth: CGFloat = 240
 
     var body: some View {
         Form {
@@ -41,6 +41,7 @@ struct SoundPane: View {
                             }
                             .labelsHidden()
                             .pickerStyle(.segmented)
+                            .controlSize(.large)
                             .frame(width: controlWidth)
                         }
                         .padding(.vertical, 10)
