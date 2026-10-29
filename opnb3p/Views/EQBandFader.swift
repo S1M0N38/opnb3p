@@ -10,6 +10,8 @@ struct EQBandFader: View {
     @Binding var value: Int
     var height: CGFloat = 140
 
+    @FocusState private var isFocused: Bool
+
     private let range = 6
     private let trackWidth: CGFloat = 4
     private let knobWidth: CGFloat = 16
@@ -41,7 +43,10 @@ struct EQBandFader: View {
                     .fill(Color.white)
                     .overlay {
                         RoundedRectangle(cornerRadius: 4)
-                            .strokeBorder(.black.opacity(0.18))
+                            .strokeBorder(
+                                isFocused ? Color.accentColor.opacity(0.9) : .black.opacity(0.18),
+                                lineWidth: isFocused ? 1.5 : 1
+                            )
                     }
                     .frame(width: knobWidth, height: knobHeight)
                     .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
@@ -58,6 +63,8 @@ struct EQBandFader: View {
                     }
             )
             .focusable()
+            .focused($isFocused)
+            .focusEffectDisabled()
             .onKeyPress(.upArrow) {
                 step(1)
                 return .handled
