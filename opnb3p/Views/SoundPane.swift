@@ -13,17 +13,17 @@ struct SoundPane: View {
                         Text(mode.rawValue).tag(mode)
                     }
                 }
+                .padding(.vertical, 3)
 
                 if model.noiseMode == .cancellation {
-                    HStack(spacing: 16) {
-                        Text("Strength")
-                        Spacer(minLength: 24)
+                    LabeledContent("Strength") {
                         GlassSegmentedControl(
                             options: BudsModel.NoiseLevel.allCases,
                             title: \.rawValue,
                             selection: $model.noiseLevel
                         )
                         .frame(width: 240)
+                        .alignmentGuide(.firstTextBaseline) { $0.height / 2 + 4 }
                         .accessibilityLabel("Strength")
                     }
                 }
@@ -35,8 +35,10 @@ struct SoundPane: View {
             Section {
                 Toggle("Game mode", isOn: $model.gameMode)
                     .toggleStyle(.switch)
+                    .padding(.vertical, 3)
                 Toggle("Auto play/pause", isOn: $model.autoPlayPause)
                     .toggleStyle(.switch)
+                    .padding(.vertical, 3)
             } header: {
                 Text("Listening")
             }
@@ -47,6 +49,7 @@ struct SoundPane: View {
                         Text(preset.rawValue).tag(preset)
                     }
                 }
+                .padding(.vertical, 3)
             } header: {
                 Text("Equaliser")
             } footer: {
@@ -60,6 +63,7 @@ struct SoundPane: View {
             Section {
                 Toggle("BassWave", isOn: $model.bassOn)
                     .toggleStyle(.switch)
+                    .padding(.vertical, 3)
                 if model.bassOn {
                     LabeledContent("Level") {
                         HStack(spacing: 10) {
@@ -77,6 +81,7 @@ struct SoundPane: View {
                                 .frame(width: 40, alignment: .trailing)
                         }
                     }
+                    .padding(.vertical, 3)
                 }
             } header: {
                 Text("Bass")
@@ -96,6 +101,7 @@ struct SoundPane: View {
                     .frame(width: 220)
                     .accessibilityLabel("Curve name")
             }
+            .padding(.vertical, 3)
             ForEach(BudsModel.bands.indices, id: \.self) { index in
                 LabeledContent(BudsModel.bands[index]) {
                     HStack(spacing: 10) {
@@ -113,6 +119,7 @@ struct SoundPane: View {
                             .frame(width: 56, alignment: .trailing)
                     }
                 }
+                .padding(.vertical, 3)
             }
         } header: {
             Text("Custom curve")

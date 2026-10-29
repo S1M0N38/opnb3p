@@ -24,7 +24,7 @@ struct GlassSegmentedControl<Option: Hashable>: View {
             .padding(3)
             .glassEffect(.regular, in: .capsule)
         }
-        .frame(height: 34)
+        .frame(height: 28)
     }
 
     private func segment(_ option: Option) -> some View {
@@ -40,7 +40,7 @@ struct GlassSegmentedControl<Option: Hashable>: View {
                 .foregroundStyle(selected ? Color.primary : Color.secondary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                .padding(.vertical, 4)
                 .background {
                     if selected {
                         Capsule()
