@@ -57,41 +57,35 @@ struct SoundPane: View {
                         .padding(.vertical, 16)
                 }
 
-                VStack(spacing: 0) {
-                    HStack(spacing: 16) {
-                        Text("BassWave™")
-                        Spacer(minLength: 24)
-                        Toggle("BassWave", isOn: $model.bassOn)
-                            .labelsHidden()
-                            .toggleStyle(.switch)
-                            .accessibilityLabel("BassWave")
-                    }
-                    .frame(height: 43)
+                HStack(spacing: 12) {
+                    Text("BassWave™")
+                    Spacer(minLength: 16)
 
                     if model.bassOn {
-                        HStack(spacing: 16) {
-                            Text("Level")
-                                .padding(.leading, 26)
-                            Spacer(minLength: 24)
-                            HStack(spacing: 10) {
-                                Slider(
-                                    value: Binding(
-                                        get: { Double(model.bass) },
-                                        set: { model.bass = Int($0.rounded()) }
-                                    ),
-                                    in: -10...10
-                                )
-                                .frame(width: 220)
-                                Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
-                                    .monospacedDigit()
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 32, alignment: .trailing)
-                            }
-                        }
-                        .frame(height: 43)
+                        Slider(
+                            value: Binding(
+                                get: { Double(model.bass) },
+                                set: { model.bass = Int($0.rounded()) }
+                            ),
+                            in: -10...10
+                        )
+                        .frame(width: 220)
+                        .accessibilityLabel("BassWave level")
+
+                        Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .frame(width: 32, alignment: .trailing)
                     }
+
+                    Toggle("BassWave", isOn: $model.bassOn)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .accessibilityLabel("BassWave")
                 }
+                .frame(height: 43)
                 .padding(.horizontal, 3)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.bassOn)
             } header: {
                 Text("Equaliser")
             }
