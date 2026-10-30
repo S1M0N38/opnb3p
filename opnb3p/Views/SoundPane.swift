@@ -8,27 +8,33 @@ struct SoundPane: View {
     var body: some View {
         Form {
             Section {
-                Picker("Mode", selection: $model.noiseMode) {
-                    ForEach(BudsModel.NoiseMode.allCases) { mode in
-                        Text(mode.rawValue).tag(mode)
-                    }
-                }
-                .padding(.vertical, 3)
+                HStack(spacing: 12) {
+                    Text("Noise control")
+                    Spacer(minLength: 16)
 
-                if model.noiseMode == .cancellation {
-                    Picker("Strength", selection: $model.noiseLevel) {
-                        ForEach(BudsModel.NoiseLevel.allCases) { level in
-                            Text(level.rawValue).tag(level)
+                    if model.noiseMode == .cancellation {
+                        Picker("Strength", selection: $model.noiseLevel) {
+                            ForEach(BudsModel.NoiseLevel.allCases) { level in
+                                Text(level.rawValue).tag(level)
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .accessibilityLabel("Strength")
+                    }
+
+                    Picker("Noise control", selection: $model.noiseMode) {
+                        ForEach(BudsModel.NoiseMode.allCases) { mode in
+                            Text(mode.rawValue).tag(mode)
                         }
                     }
-                    .padding(.vertical, 3)
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .accessibilityLabel("Noise control")
                 }
-            } header: {
-                Text("Noise control")
-            }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.noiseMode)
+                .frame(height: 24)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.noiseMode)
 
-            Section {
                 Toggle("Game mode", isOn: $model.gameMode)
                     .toggleStyle(.switch)
                     .padding(.vertical, 3)
@@ -40,19 +46,6 @@ struct SoundPane: View {
             }
 
             Section {
-                Picker("Preset", selection: $model.eqPreset) {
-                    ForEach(BudsModel.EQPreset.allCases) { preset in
-                        Text(preset.rawValue).tag(preset)
-                    }
-                }
-                .padding(.vertical, 3)
-
-                if model.eqPreset == .custom {
-                    EQCurveEditor(gains: $model.gains)
-                        .padding(.horizontal, 3)
-                        .padding(.vertical, 16)
-                }
-
                 HStack(spacing: 0) {
                     Text("BassWave™")
                     Spacer(minLength: 16)
@@ -83,6 +76,19 @@ struct SoundPane: View {
                 }
                 .frame(height: 24)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.bassOn)
+                Picker("Preset", selection: $model.eqPreset) {
+                    ForEach(BudsModel.EQPreset.allCases) { preset in
+                        Text(preset.rawValue).tag(preset)
+                    }
+                }
+                .padding(.vertical, 3)
+
+                if model.eqPreset == .custom {
+                    EQCurveEditor(gains: $model.gains)
+                        .padding(.horizontal, 3)
+                        .padding(.vertical, 16)
+                }
+
             } header: {
                 Text("Equaliser")
             }
