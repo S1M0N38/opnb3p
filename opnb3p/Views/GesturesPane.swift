@@ -42,8 +42,6 @@ struct GesturesPane: View {
     private func profileCard(_ profile: Binding<GestureProfile>) -> some View {
         VStack(spacing: 0) {
             profileHeader(profile)
-            Divider()
-                .padding(.horizontal, 16)
 
             ForEach(profile.steps) { $step in
                 gestureRow($step)
@@ -75,7 +73,10 @@ struct GesturesPane: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 48)
-        .background(Color.primary.opacity(0.05))
+        .background(
+            Color.primary.opacity(0.05),
+            in: RoundedRectangle(cornerRadius: 10)
+        )
     }
 
     /// Two independent chips when a profile is on both buds. Never “Both”.
