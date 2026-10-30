@@ -5,6 +5,11 @@ struct SoundPane: View {
     @Bindable var model: BudsModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// A native form row adds 21 pt around its content, so 27 pt lands on the
+    /// 48 pt Overview row. The last row in a section rounds one point short.
+    private let rowHeight: CGFloat = 27
+    private let lastRowHeight: CGFloat = 28
+
     var body: some View {
         Form {
             Section {
@@ -32,15 +37,15 @@ struct SoundPane: View {
                     .pickerStyle(.menu)
                     .accessibilityLabel("Noise control")
                 }
-                .frame(height: 24)
+                .frame(height: rowHeight)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.noiseMode)
 
                 Toggle("Game mode", isOn: $model.gameMode)
                     .toggleStyle(.switch)
-                    .padding(.vertical, 3)
+                    .frame(height: rowHeight)
                 Toggle("Auto play/pause", isOn: $model.autoPlayPause)
                     .toggleStyle(.switch)
-                    .padding(.vertical, 3)
+                    .frame(height: lastRowHeight)
             } header: {
                 Text("Listening")
             }
@@ -74,14 +79,14 @@ struct SoundPane: View {
                         .accessibilityLabel("BassWave")
                         .padding(.leading, model.bassOn ? 12 : 0)
                 }
-                .frame(height: 24)
+                .frame(height: rowHeight)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.bassOn)
                 Picker("Preset", selection: $model.eqPreset) {
                     ForEach(BudsModel.EQPreset.allCases) { preset in
                         Text(preset.rawValue).tag(preset)
                     }
                 }
-                .padding(.vertical, 3)
+                .frame(height: lastRowHeight)
 
                 if model.eqPreset == .custom {
                     EQCurveEditor(gains: $model.gains)

@@ -19,8 +19,6 @@ struct ConnectionSection: View {
     private let iconColumn: CGFloat = 24
     private let statusWidth: CGFloat = 80
     private let controlColumn: CGFloat = 34
-    /// The card's 52 pt divider inset is 36 pt inside the form's 16 pt row inset.
-    private let dividerInset: CGFloat = 36
 
     var body: some View {
         VStack(spacing: 0) {
@@ -28,19 +26,16 @@ struct ConnectionSection: View {
 
             if model.dualConnect {
                 Divider()
-                    .padding(.leading, dividerInset)
 
                 ForEach(Array(hosts.enumerated()), id: \.element.id) { index, host in
                     hostRow(host)
                     if index < hosts.count - 1 {
                         Divider()
-                            .padding(.leading, dividerInset)
                     }
                 }
 
                 if hosts.count < linksMax {
                     Divider()
-                        .padding(.leading, dividerInset)
                     addRow
                 }
             }

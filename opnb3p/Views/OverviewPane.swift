@@ -74,10 +74,10 @@ struct OverviewPane: View {
         bud.charging ? "\(bud.placement.rawValue) · Charging" : bud.placement.rawValue
     }
 
-    /// Starts where the object name starts: past the icon, its gap and the row inset.
+    /// Spans the row content from the icon's leading edge, so the icon belongs
+    /// to the row it labels instead of sitting outside the separator.
     private var divider: some View {
         Divider()
-            .padding(.leading, Metric.icon + Metric.iconGap)
     }
 
     private func row(
