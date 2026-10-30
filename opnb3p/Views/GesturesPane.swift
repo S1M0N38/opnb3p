@@ -42,6 +42,8 @@ struct GesturesPane: View {
     private func profileCard(_ profile: Binding<GestureProfile>) -> some View {
         VStack(spacing: 0) {
             profileHeader(profile)
+            Divider()
+                .padding(.horizontal, 16)
 
             ForEach(profile.steps) { $step in
                 gestureRow($step)
