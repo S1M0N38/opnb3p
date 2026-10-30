@@ -47,7 +47,6 @@ struct ContentView: View {
         switch pane ?? .overview {
         case .overview: OverviewPane(model: model)
         case .sound: SoundPane(model: model)
-        case .connections: ConnectionsPane(model: model)
         case .gestures: GesturesPane(model: model)
         }
     }

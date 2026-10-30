@@ -15,7 +15,7 @@ never dispatch, so the UI must not offer them: an option list is a fact about th
 guess.
 
 State: UI skeleton, no Bluetooth code yet. The Round 2 shell is the app: `ContentView` is a
-`NavigationSplitView` over four panes, all editing an `@Observable` `BudsModel` seeded from
+`NavigationSplitView` over three panes, all editing an `@Observable` `BudsModel` seeded from
 measured sample snapshots. Every edit is local; no write reaches the buds. The checkout
 directory is `~/Developer/projects/opnb3p`; project, target, product and bundle are all `opnb3p`.
 
@@ -50,9 +50,10 @@ opnb3p/
   Model/BudsModel.swift      @Observable editable state; the seam CoreBluetooth will feed
   Model/SampleBuds.swift     measured sample snapshots for previews and the app today
   Views/ContentView.swift    sidebar + pane switch; the app's single window
-  Views/OverviewPane.swift   case, buds, battery dials, per-bud profile
+  Views/OverviewPane.swift   case, buds, battery rails, per-bud profile, dual connection
   Views/SoundPane.swift      noise control, listening, EQ, BassWave
-  Views/ConnectionsPane.swift link status, firmware, dual connection
+  Views/ConnectionSection.swift dual connection switch, linked hosts, add flow
+  Views/PairDeviceSheet.swift   the case-button pairing steps
   Views/GesturesPane.swift   the profile library
   Views/BatteryDial.swift    ring battery level
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`

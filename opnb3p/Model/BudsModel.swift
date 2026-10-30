@@ -11,7 +11,6 @@ final class BudsModel {
     enum Pane: String, CaseIterable, Identifiable {
         case overview = "Overview"
         case sound = "Sound"
-        case connections = "Connections"
         case gestures = "Gestures"
 
         var id: String { rawValue }
@@ -20,7 +19,6 @@ final class BudsModel {
             switch self {
             case .overview: "earbuds"
             case .sound: "waveform"
-            case .connections: "person.2.wave.2"
             case .gestures: "hand.tap"
             }
         }
@@ -66,6 +64,7 @@ final class BudsModel {
     var gameMode: Bool
     var autoPlayPause: Bool
     var dualConnect: Bool
+    var hosts: [BudsSnapshot.Host]
     var eqPreset: EQPreset
     var gains = [6, 0, -5, 0, 0, 0]
     var bassOn: Bool
@@ -81,6 +80,7 @@ final class BudsModel {
         self.gameMode = snapshot.gameMode
         self.autoPlayPause = snapshot.autoPlayPause
         self.dualConnect = snapshot.multipoint
+        self.hosts = snapshot.hosts
         self.eqPreset = EQPreset(rawValue: snapshot.eq) ?? .balanced
         self.bassOn = snapshot.bass != 0
         self.bass = snapshot.bass
@@ -102,6 +102,22 @@ final class BudsModel {
             self.noiseMode = .cancellation
             self.noiseLevel = .deep
         }
+    }
+
+    var connectedHosts: [BudsSnapshot.Host] {
+        hosts.filter(\.isConnected)
+    }
+
+    /// Frees the link but keeps the pairing record.
+    func disconnect(_ host: BudsSnapshot.Host) {
+        guard let index = hosts.firstIndex(where: { $0.id == host.id }) else { return }
+        hosts[index].isConnected = false
+        hosts[index].playing = false
+    }
+
+    /// Deletes the buds' pairing record and link key.
+    func forget(_ host: BudsSnapshot.Host) {
+        hosts.removeAll { $0.id == host.id }
     }
 
     func addProfile() {

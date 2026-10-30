@@ -95,9 +95,13 @@ struct BudsSnapshot: Sendable {
     }
 
     struct Host: Identifiable, Sendable {
-        var id = UUID()
+        var id: String { mac }
         var name: String
-        var isActive: Bool
+        var mac: String
+        var symbol: String
+        var isConnected: Bool
+        var thisDevice: Bool
+        var playing: Bool
     }
 
     var link: Link

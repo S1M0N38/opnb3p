@@ -55,7 +55,12 @@ extension BudsSnapshot {
         gameMode: false,
         wearDetection: true,
         autoPlayPause: true,
-        hosts: [.init(name: "MacBook Pro", isActive: true), .init(name: "Pixel 9", isActive: false)],
+        hosts: [
+            .init(name: "MacBook Air", mac: "A4:83:E7:2B:19:5F", symbol: "laptopcomputer", isConnected: true, thisDevice: true, playing: true),
+            .init(name: "Pixel 8", mac: "3C:52:82:9E:44:B7", symbol: "iphone", isConnected: true, thisDevice: false, playing: false),
+            .init(name: "thinkpad", mac: "F0:2F:74:5A:8E:31", symbol: "desktopcomputer", isConnected: false, thisDevice: false, playing: false),
+            .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
+        ],
         rows: factoryRows,
         profile: "Everyday"
     )
@@ -74,7 +79,12 @@ extension BudsSnapshot {
         gameMode: false,
         wearDetection: true,
         autoPlayPause: true,
-        hosts: [.init(name: "MacBook Pro", isActive: false), .init(name: "Pixel 9", isActive: true)],
+        hosts: [
+            .init(name: "MacBook Air", mac: "A4:83:E7:2B:19:5F", symbol: "laptopcomputer", isConnected: false, thisDevice: true, playing: false),
+            .init(name: "Pixel 8", mac: "3C:52:82:9E:44:B7", symbol: "iphone", isConnected: true, thisDevice: false, playing: false),
+            .init(name: "thinkpad", mac: "F0:2F:74:5A:8E:31", symbol: "desktopcomputer", isConnected: false, thisDevice: false, playing: false),
+            .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
+        ],
         rows: factoryRows,
         profile: "Everyday"
     )
@@ -93,7 +103,12 @@ extension BudsSnapshot {
         gameMode: false,
         wearDetection: true,
         autoPlayPause: true,
-        hosts: [.init(name: "MacBook Pro", isActive: false)],
+        hosts: [
+            .init(name: "MacBook Air", mac: "A4:83:E7:2B:19:5F", symbol: "laptopcomputer", isConnected: false, thisDevice: true, playing: false),
+            .init(name: "Pixel 8", mac: "3C:52:82:9E:44:B7", symbol: "iphone", isConnected: false, thisDevice: false, playing: false),
+            .init(name: "thinkpad", mac: "F0:2F:74:5A:8E:31", symbol: "desktopcomputer", isConnected: false, thisDevice: false, playing: false),
+            .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
+        ],
         rows: factoryRows,
         profile: "Everyday"
     )

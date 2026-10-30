@@ -3,7 +3,7 @@
 A macOS app for configuring the **OnePlus Nord Buds 3 Pro** — noise control, EQ, bass, gestures,
 battery. The settings otherwise only exist inside the HeyMelody phone app, which macOS cannot run.
 
-Status: UI skeleton. No Bluetooth code yet — the four panes edit local state seeded from
+Status: UI skeleton. No Bluetooth code yet — the three panes edit local state seeded from
 measured sample snapshots.
 
 > The checkout directory is `~/Developer/projects/opnb3p`; project, target, product and bundle

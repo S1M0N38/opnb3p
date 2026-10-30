@@ -55,6 +55,12 @@ struct OverviewPane: View {
             } header: {
                 Text("Buds and case")
             }
+
+            Section {
+                ConnectionSection(model: model)
+            } header: {
+                Text("Connection")
+            }
         }
         .formStyle(.grouped)
     }
@@ -154,5 +160,5 @@ struct OverviewPane: View {
 
 #Preview {
     OverviewPane(model: BudsModel(snapshot: .connected))
-        .frame(width: 800, height: 520)
+        .frame(width: 800, height: 700)
 }
