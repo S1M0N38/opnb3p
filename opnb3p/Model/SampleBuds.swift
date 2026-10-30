@@ -34,11 +34,10 @@ extension BudsSnapshot {
     /// Factory on both buds: what a new profile starts from.
     static let factoryActions: [Action] = [.none, .next, .previous, .noise, .none]
 
-    /// The profile library. "Factory" is the reset target, not something you edit.
+    /// The one initial profile. New profiles are created in the app as Custom 1,
+    /// Custom 2, …; the user can rename them.
     static let profiles: [GestureProfile] = [
-        GestureProfile(name: "Everyday", actions: [.playPause, .next, .previous, .assistant, .none]),
-        GestureProfile(name: "Music", actions: [.playPause, .next, .previous, .volumeUp, .volumeDown]),
-        GestureProfile(name: "Factory", actions: factoryActions),
+        GestureProfile(name: "Default", actions: factoryActions),
     ]
 
     static let connected = BudsSnapshot(
@@ -62,7 +61,7 @@ extension BudsSnapshot {
             .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
         ],
         rows: factoryRows,
-        profile: "Everyday"
+        profile: "Default"
     )
 
     static let phoneHasBuds = BudsSnapshot(
@@ -86,7 +85,7 @@ extension BudsSnapshot {
             .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
         ],
         rows: factoryRows,
-        profile: "Everyday"
+        profile: "Default"
     )
 
     static let asleepInCase = BudsSnapshot(
@@ -110,7 +109,7 @@ extension BudsSnapshot {
             .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
         ],
         rows: factoryRows,
-        profile: "Everyday"
+        profile: "Default"
     )
 
     static let bluetoothDenied = BudsSnapshot(
@@ -129,6 +128,6 @@ extension BudsSnapshot {
         autoPlayPause: false,
         hosts: [],
         rows: [],
-        profile: "Everyday"
+        profile: "Default"
     )
 }

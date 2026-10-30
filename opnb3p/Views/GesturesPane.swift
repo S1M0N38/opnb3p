@@ -1,85 +1,151 @@
 import SwiftUI
 
-/// The profile library. A profile is five gestures for one bud; the buds say which
-/// profile they use.
+/// The gesture library. One card per profile: the editable name, the side chips
+/// that show where it is applied, and the destructive trash, then five 48 pt
+/// gesture rows. The toolbar owns add, so the pane has no plus.
 struct GesturesPane: View {
     @Bindable var model: BudsModel
+    @State private var profileToDelete: GestureProfile?
 
     var body: some View {
         Form {
             ForEach($model.profiles) { $profile in
                 Section {
-                    ForEach($profile.steps) { $step in
-                        HStack(spacing: 12) {
-                            Text(step.gesture.rawValue)
-                            Spacer()
-                            Picker("", selection: $step.action) {
-                                ForEach(BudsSnapshot.Action.allCases, id: \.self) { action in
-                                    Text(action.rawValue).tag(action)
-                                }
-                            }
-                            .labelsHidden()
-                            .frame(width: 220)
-                        }
-                    }
+                    profileCard($profile)
                 } header: {
-                    header(for: $profile, profile: profile)
+                    if profile.id == model.profiles.first?.id {
+                        Text("Profiles")
+                    }
                 }
             }
         }
         .formStyle(.grouped)
+        .confirmationDialog(
+            "Delete “\(profileToDelete?.name ?? "this profile")”?",
+            isPresented: Binding(
+                get: { profileToDelete != nil },
+                set: { if !$0 { profileToDelete = nil } }
+            ),
+            presenting: profileToDelete
+        ) { profile in
+            Button("Delete Profile", role: .destructive) {
+                model.delete(profile)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { profile in
+            Text("This removes “\(profile.name)” from the library.")
+        }
     }
 
-    private func header(
-        for binding: Binding<GestureProfile>,
-        profile: GestureProfile
-    ) -> some View {
-        HStack(spacing: 10) {
-            TextField("Profile name", text: binding.name)
+    /// The card content. The header band ends hard at the first row: no rule,
+    /// no fade, no second surface.
+    private func profileCard(_ profile: Binding<GestureProfile>) -> some View {
+        VStack(spacing: 0) {
+            profileHeader(profile)
+
+            ForEach(profile.steps) { $step in
+                gestureRow($step)
+                if step.id != profile.wrappedValue.steps.last?.id {
+                    Divider()
+                        .padding(.horizontal, 16)
+                }
+            }
+        }
+    }
+
+    private func profileHeader(_ profile: Binding<GestureProfile>) -> some View {
+        HStack(spacing: 12) {
+            TextField("Profile name", text: profile.name)
                 .textFieldStyle(.plain)
                 .labelsHidden()
                 .font(.headline)
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .frame(width: 136, height: 26, alignment: .leading)
+                .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
                 .foregroundStyle(.primary)
-                .frame(width: 200, alignment: .leading)
 
-            Group {
-                if model.leftProfileID == profile.id || model.rightProfileID == profile.id {
-                    Text(activeLabel(
-                        left: model.leftProfileID == profile.id,
-                        right: model.rightProfileID == profile.id
-                    ))
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(Color.accentColor, in: Capsule())
-                    .foregroundStyle(.white)
-                }
-            }
-            .frame(width: 128, alignment: .leading)
+            sideChips(for: profile.wrappedValue)
 
-            Spacer()
+            Spacer(minLength: 12)
 
-            Menu {
-                Button("Duplicate") {
-                    model.duplicate(profile)
-                }
-                Divider()
-                Button("Delete", role: .destructive) {
-                    model.delete(profile)
-                }
-            } label: {
-                Image(systemName: "ellipsis.circle")
-            }
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .accessibilityLabel("Profile actions")
+            deleteButton(for: profile.wrappedValue)
         }
-        .textCase(nil)
+        .padding(.horizontal, 16)
+        .frame(height: 48)
+        .background(Color.primary.opacity(0.05))
     }
 
-    private func activeLabel(left: Bool, right: Bool) -> String {
-        if left && right { return "In use · both" }
-        return left ? "In use · left" : "In use · right"
+    /// Two independent chips when a profile is on both buds. Never “Both”.
+    private func sideChips(for profile: GestureProfile) -> some View {
+        HStack(spacing: 6) {
+            ForEach(BudsSnapshot.Side.allCases, id: \.self) { side in
+                if isUsed(side, by: profile) {
+                    sideChip(side)
+                }
+            }
+        }
+    }
+
+    private func sideChip(_ side: BudsSnapshot.Side) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: side == .left ? "earbuds.in.ear.left" : "earbuds.in.ear.right")
+                .font(.system(size: 10))
+            Text(side.rawValue)
+                .font(.caption2.weight(.medium))
+        }
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .background(.quaternary.opacity(0.8), in: Capsule())
+        .accessibilityLabel("Used on \(side.rawValue)")
+    }
+
+    private func isUsed(_ side: BudsSnapshot.Side, by profile: GestureProfile) -> Bool {
+        switch side {
+        case .left: model.leftProfileID == profile.id
+        case .right: model.rightProfileID == profile.id
+        }
+    }
+
+    private func deleteButton(for profile: GestureProfile) -> some View {
+        Button {
+            profileToDelete = profile
+        } label: {
+            Image(systemName: "trash")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(.red)
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(model.profiles.count == 1)
+        .help("Delete \(profile.name)")
+        .accessibilityLabel("Delete \(profile.name)")
+    }
+
+    private func gestureRow(_ step: Binding<GestureStep>) -> some View {
+        HStack(spacing: 12) {
+            Text(step.wrappedValue.gesture.rawValue)
+                .font(.body)
+
+            Spacer(minLength: 16)
+
+            Picker(
+                "\(step.wrappedValue.gesture.rawValue) action",
+                selection: step.action
+            ) {
+                ForEach(BudsSnapshot.Action.allCases, id: \.self) { action in
+                    Text(action.rawValue).tag(action)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .frame(width: 220)
+            .accessibilityLabel("\(step.wrappedValue.gesture.rawValue) action")
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 48)
     }
 }
 

@@ -76,7 +76,7 @@ final class BudsModel {
         self.snapshot = snapshot
         self.profiles = library
         self.leftProfileID = library[0].id
-        self.rightProfileID = library[1].id
+        self.rightProfileID = library[0].id
         self.gameMode = snapshot.gameMode
         self.autoPlayPause = snapshot.autoPlayPause
         self.dualConnect = snapshot.multipoint
@@ -120,19 +120,23 @@ final class BudsModel {
         hosts.removeAll { $0.id == host.id }
     }
 
-    func addProfile() {
-        profiles.append(GestureProfile(name: "New profile", actions: BudsSnapshot.factoryActions))
-    }
+    /// New profiles get an incremental Custom N name; the user can rename them.
+    private var nextCustomNumber = 1
 
-    func duplicate(_ profile: GestureProfile) {
-        var copy = profile
-        copy.id = UUID()
-        copy.name = profile.name + " copy"
-        profiles.append(copy)
+    func addProfile() {
+        profiles.append(
+            GestureProfile(
+                name: "Custom \(nextCustomNumber)",
+                actions: BudsSnapshot.factoryActions
+            )
+        )
+        nextCustomNumber += 1
     }
 
     /// Deleting the profile a bud is using falls back to the first one left.
+    /// The last profile stays so the library and both pickers always have one.
     func delete(_ profile: GestureProfile) {
+        guard profiles.count > 1 else { return }
         profiles.removeAll { $0.id == profile.id }
         guard let first = profiles.first?.id else { return }
         if leftProfileID == profile.id { leftProfileID = first }
