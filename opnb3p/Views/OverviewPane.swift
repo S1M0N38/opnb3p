@@ -149,7 +149,7 @@ struct OverviewPane: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .accessibilityLabel("\(side.capitalized) gesture profile")
+                .accessibilityIdentifier(side == "left" ? AXID.leftProfile : AXID.rightProfile)
             } else {
                 Color.clear
             }

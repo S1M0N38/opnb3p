@@ -9,11 +9,11 @@ struct GesturesPane: View {
 
     var body: some View {
         Form {
-            ForEach($model.profiles) { $profile in
+            ForEach(Array($model.profiles.enumerated()), id: \.element.id) { index, profile in
                 Section {
-                    profileCard($profile)
+                    profileCard(profile, index: index)
                 } header: {
-                    if profile.id == model.profiles.first?.id {
+                    if index == 0 {
                         Text("Profiles")
                     }
                 }
@@ -39,12 +39,12 @@ struct GesturesPane: View {
 
     /// The card content. The header band ends hard at the first row: no rule,
     /// no fade, no second surface.
-    private func profileCard(_ profile: Binding<GestureProfile>) -> some View {
+    private func profileCard(_ profile: Binding<GestureProfile>, index: Int) -> some View {
         VStack(spacing: 0) {
-            profileHeader(profile)
+            profileHeader(profile, index: index)
 
             ForEach(profile.steps) { $step in
-                gestureRow($step)
+                gestureRow($step, index: index)
                 if step.id != profile.wrappedValue.steps.last?.id {
                     Divider()
                         .padding(.horizontal, 16)
@@ -53,7 +53,7 @@ struct GesturesPane: View {
         }
     }
 
-    private func profileHeader(_ profile: Binding<GestureProfile>) -> some View {
+    private func profileHeader(_ profile: Binding<GestureProfile>, index: Int) -> some View {
         HStack(spacing: 12) {
             TextField("Profile name", text: profile.name)
                 .textFieldStyle(.plain)
@@ -64,12 +64,13 @@ struct GesturesPane: View {
                 .frame(width: 136, height: 26, alignment: .leading)
                 .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
                 .foregroundStyle(.primary)
+                .accessibilityIdentifier(AXID.profileName(index))
 
             sideChips(for: profile.wrappedValue)
 
             Spacer(minLength: 12)
 
-            deleteButton(for: profile.wrappedValue)
+            deleteButton(for: profile.wrappedValue, index: index)
         }
         .padding(.horizontal, 16)
         .frame(height: 48)
@@ -111,7 +112,7 @@ struct GesturesPane: View {
         }
     }
 
-    private func deleteButton(for profile: GestureProfile) -> some View {
+    private func deleteButton(for profile: GestureProfile, index: Int) -> some View {
         Button {
             profileToDelete = profile
         } label: {
@@ -125,9 +126,10 @@ struct GesturesPane: View {
         .disabled(model.profiles.count == 1)
         .help("Delete \(profile.name)")
         .accessibilityLabel("Delete \(profile.name)")
+        .accessibilityIdentifier(AXID.profileDelete(index))
     }
 
-    private func gestureRow(_ step: Binding<GestureStep>) -> some View {
+    private func gestureRow(_ step: Binding<GestureStep>, index: Int) -> some View {
         HStack(spacing: 12) {
             Text(step.wrappedValue.gesture.rawValue)
                 .font(.body)
@@ -145,7 +147,7 @@ struct GesturesPane: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .frame(width: 220, alignment: .trailing)
-            .accessibilityLabel("\(step.wrappedValue.gesture.rawValue) action")
+            .accessibilityIdentifier(AXID.gestureAction(index, step.wrappedValue.gesture))
         }
         .padding(.horizontal, 16)
         .frame(height: 48)

@@ -56,9 +56,11 @@ opnb3p/
   Views/PairDeviceSheet.swift   the case-button pairing steps
   Views/GesturesPane.swift   the profile library
   Views/BatteryDial.swift    ring battery level
+  Accessibility/AXID.swift   stable identifier for every control an agent or test drives
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
 styleguide/                agreed symbols and rules; `make mock` redraws the reference renders
+tools/axctl.swift          accessibility driver: read the running app, press its controls
 ```
 
 `project.pbxproj` uses `PBXFileSystemSynchronizedRootGroup`: files added under `opnb3p/` are
@@ -74,6 +76,47 @@ diagnostics: `BuildProject` returns errors with file and line, `RenderPreview` a
 
 One builder per iteration — MCP builds land in `~/Library/Developer/Xcode/DerivedData`, make
 builds in `.build/`; two builds at once make the result you read ambiguous.
+
+## Verifying UI changes
+
+Two loops, and they answer different questions. **`#Preview` renders states; the live app
+answers behaviour.** Check a state you can name with a preview; check what a click, a menu,
+focus or a resize does in the running app.
+
+**States — Xcode MCP.** `RenderPreview` takes a project-relative path and a preview index and
+returns a PNG path in ~1 s, plus `previewVariantOverrides` for `Color Scheme` and `Contrast`.
+Add a `#Preview` naming a state rather than scripting a click sequence to reach it. Snapshot
+files are timestamped, so two renders of the same preview in one second overwrite — copy them
+out immediately.
+
+**Behaviour — `tools/axctl.swift`.** `make check` rebuilds, relaunches, dumps the tree and
+captures the window; `make ui`, `make shot`, `make ax` do one part. Then:
+
+```
+.build/axctl find  "id:sound.eq-preset"
+.build/axctl select "id:sidebar.sound"     # list row, no focus stolen
+.build/axctl press  "id:sound.game-mode"
+.build/axctl set    "id:sound.basswave.level" AXValue 7
+.build/axctl click  "id:connection.host.0.menu"
+.build/axctl adjust "label:1 kHz band" up --times 3   # drag-only controls
+.build/axctl wait   "id:sound.eq-preset" --value Custom --timeout 3
+```
+
+Rules that keep this working:
+
+- **Select by `id:`, never by position.** A path like `w0.0.0.2.0.1.4` breaks the moment a row
+  is added. Every control that can be pressed gets an `AXID` entry and a
+  `.accessibilityIdentifier(AXID.…)`; `AXID` is the one place those strings live.
+- **Events go to the process, not the screen.** `click` posts with `CGEvent.postToPid` and the
+  cursor never moves; selecting a row sets `AXSelectedRows` on its outline. Neither needs the
+  app to be frontmost, so verification never interrupts the user.
+- **One label per control.** A visible title already names a `Picker`/`Toggle`; adding
+  `.accessibilityLabel` with the same words made VoiceOver read `"Strength, Strength"`. Labels
+  are only for controls that are otherwise unnamed.
+- **No `sleep` when a state can be awaited** — `wait --value` polls instead of guessing.
+- Accessibility Inspector: `performAccessibilityAudit()` in an XCUITest target (macOS 14+) runs
+  the same checks in CI. The test target does not exist yet; until it does, `make ui` plus a
+  read of the labels is the audit.
 
 ## Device link
 
@@ -134,6 +177,8 @@ Rules that bite:
   calls back on the queue you give its `CBCentralManager`: keep the delegate in its own type and
   hop to the main actor, instead of scattering `nonisolated`.
 - Accessibility is part of done: labels for icon-only controls, Dynamic Type, keyboard access.
+  Every control an agent or test drives also carries `.accessibilityIdentifier(AXID.…)`; a label
+  says what it does, an identifier says where it is.
 - Symbols and their pairing follow `styleguide/README.md`; a new glyph is added to
   `styleguide/symbols.json` (then `make mock`), not invented inline.
 - User-visible text is localizable; use `String(localized:)` once text grows past the skeleton.

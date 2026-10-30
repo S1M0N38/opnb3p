@@ -57,6 +57,44 @@ in `structuredContent.previewSnapshotPath`.
 data. Pick one builder per iteration: MCP builds into `~/Library/Developer/Xcode/DerivedData`,
 make builds into `.build/`.
 
+## The live app
+
+`RenderPreview` shows states; it cannot press anything. A menu, a sheet, a row selection or a
+resize only tells the truth in a running window — `tools/axctl.swift` drives that window through
+the Accessibility API without stealing focus or moving the cursor.
+
+```
+make check                                  # build + relaunch + tree + window shot
+make ui | make shot | make ax
+.build/axctl find|select|press|click|set|focus|read|wait|shot …
+```
+
+Selectors are `id:` (add `label:`, `role:`, `text:`, or `label~:` for contains; comma-joins AND):
+
+```
+.build/axctl find "id:sound.eq-preset"
+.build/axctl select "id:sidebar.sound"     # row selection, no key window needed
+.build/axctl press "id:sound.game-mode"
+.build/axctl set "id:sound.basswave.level" AXValue 7
+.build/axctl wait "id:sound.eq-preset" --value Custom --timeout 3
+.build/axctl shot .build/shots/sound.png
+```
+
+- Every pressable control must carry an `AXID` identifier before it can be driven; add it to
+  `opnb3p/Accessibility/AXID.swift` and to the view, never invent a selector string inline.
+- Popup menus: `click` the pop-up, then `click 'role:AXMenuItem,label:Custom'`. The menu items do
+  appear in the tree while the menu is open — but only then, so read the value back with `find`
+  rather than assuming.
+- Custom drag controls (the EQ faders) expose no slider role: they are `AXUnknown` with
+  `AXIncrement`/`AXDecrement`, and their value is in `AXValueDescription`. Drive them with
+  `.build/axctl adjust "label:1 kHz band" up --times 3`; `read` understands that attribute.
+- The Sidebar's identifier lands on the row's `AXStaticText`, not the `AXRow` — that is why
+  `select` walks up to the row and sets the outline's selection instead of clicking.
+- `screencapture` and the AX API need Screen Recording and Accessibility permission for the
+  process running the agent. If `find` prints nothing at all, that is the first thing to check.
+- The two loops compose: `make check` for behaviour, then `make sheet ARGS="…"`
+  (`tools/sheet.swift`) to stack preview renders and live shots into one review image.
+
 ## Gotchas
 
 - Ad-hoc signing prints `Disabling hardened runtime with ad-hoc codesigning` on every build.

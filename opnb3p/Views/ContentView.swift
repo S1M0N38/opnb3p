@@ -16,7 +16,9 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             List(BudsModel.Pane.allCases, selection: $pane) { item in
-                Label(item.rawValue, systemImage: item.symbol).tag(item)
+                Label(item.rawValue, systemImage: item.symbol)
+                    .tag(item)
+                    .accessibilityIdentifier(AXID.sidebarRow(item))
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 200)
         } detail: {
@@ -37,6 +39,7 @@ struct ContentView: View {
                         Label("New profile", systemImage: "plus")
                     }
                     .help("Create a gesture profile")
+                    .accessibilityIdentifier(AXID.addProfile)
                 }
             }
         }
@@ -62,6 +65,7 @@ struct ContentView: View {
         }
         .help(model.ringing ? "Stop ringing" : "Find my buds")
         .accessibilityLabel(model.ringing ? "Stop ringing" : "Find my buds")
+        .accessibilityIdentifier(AXID.findMyBuds)
     }
 }
 

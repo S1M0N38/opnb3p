@@ -25,7 +25,7 @@ struct SoundPane: View {
                         }
                         .labelsHidden()
                         .pickerStyle(.menu)
-                        .accessibilityLabel("Strength")
+                        .accessibilityIdentifier(AXID.noiseStrength)
                     }
 
                     Picker("Noise control", selection: $model.noiseMode) {
@@ -35,7 +35,7 @@ struct SoundPane: View {
                     }
                     .labelsHidden()
                     .pickerStyle(.menu)
-                    .accessibilityLabel("Noise control")
+                    .accessibilityIdentifier(AXID.noiseControl)
                 }
                 .frame(height: rowHeight)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.noiseMode)
@@ -43,9 +43,13 @@ struct SoundPane: View {
                 Toggle("Game mode", isOn: $model.gameMode)
                     .toggleStyle(.switch)
                     .frame(height: rowHeight)
+                    .accessibilityLabel("Game mode")
+                    .accessibilityIdentifier(AXID.gameMode)
                 Toggle("Auto play/pause", isOn: $model.autoPlayPause)
                     .toggleStyle(.switch)
                     .frame(height: lastRowHeight)
+                    .accessibilityLabel("Auto play/pause")
+                    .accessibilityIdentifier(AXID.autoPlayPause)
             } header: {
                 Text("Listening")
             }
@@ -65,6 +69,7 @@ struct SoundPane: View {
                         )
                         .frame(width: 220)
                         .accessibilityLabel("BassWave level")
+                        .accessibilityIdentifier(AXID.bassWaveLevel)
 
                         Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
                             .monospacedDigit()
@@ -77,6 +82,7 @@ struct SoundPane: View {
                         .labelsHidden()
                         .toggleStyle(.switch)
                         .accessibilityLabel("BassWave")
+                        .accessibilityIdentifier(AXID.bassWave)
                         .padding(.leading, model.bassOn ? 12 : 0)
                 }
                 .frame(height: rowHeight)
@@ -87,6 +93,8 @@ struct SoundPane: View {
                     }
                 }
                 .frame(height: lastRowHeight)
+                .accessibilityLabel("Preset")
+                .accessibilityIdentifier(AXID.eqPreset)
 
                 if model.eqPreset == .custom {
                     EQCurveEditor(gains: $model.gains)

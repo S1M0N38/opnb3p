@@ -9,8 +9,13 @@ XC := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=ma
 # appearance, which is the only way to see dark, clear and tinted without the app.
 ICTOOL ?= /Applications/Icon Composer.app/Contents/Executables/ictool
 
+# Compiled once into .build, then instant: the UI driver the agent (and you) use to
+# read the running app and press its controls.
+AXCTL  := $(DD)/axctl
+SHOTS  := $(DD)/shots
+
 .DEFAULT_GOAL := help
-.PHONY: help build release run test analyze clean open logs mock icon
+.PHONY: help build release run test analyze clean open logs mock icon ax ui shot check sheet
 
 help:  ## list targets
 	@echo "opnb3p — make <target>"
@@ -51,6 +56,34 @@ logs:  ## stream the running app's unified log (Ctrl-C to stop)
 
 mock:  ## re-render styleguide/symbols.json to mock-light/dark.png
 	@swift styleguide/render.swift
+
+$(AXCTL): tools/axctl.swift
+	@mkdir -p $(DD)
+	@swiftc -O -o $(AXCTL) tools/axctl.swift
+
+ax: $(AXCTL)  ## build the accessibility driver
+	@echo "$(AXCTL) — tree | find | press | click | set | focus | read | wait | shot"
+	@echo "selectors: id: label: label~: role: text:,comma,and"
+
+ui: ax  ## print the running app's accessibility tree
+	@$(AXCTL) tree --depth 30
+
+shot: ax  ## capture the running app window to .build/shots/app.png
+	@mkdir -p $(SHOTS)
+	@$(AXCTL) shot $(SHOTS)/app.png
+
+check: build  ## rebuild, relaunch, dump the tree and capture the window
+	@kill `pgrep -f 'opnb3p.app/Contents/MacOS/opnb3p'` 2>/dev/null || true
+	@while pgrep -f 'opnb3p.app/Contents/MacOS/opnb3p' >/dev/null; do sleep 0.1; done
+	@open $(DD)/Build/Products/Debug/opnb3p.app
+	@sleep 2
+	@mkdir -p $(SHOTS)
+	@$(MAKE) --no-print-directory ax >/dev/null
+	@$(AXCTL) tree --depth 3
+	@$(AXCTL) shot $(SHOTS)/app.png
+
+sheet:  ## compose PNGs into one labelled grid (make sheet ARGS="out.png 3 600 380 img.png \"label\" ...")
+	@swift tools/sheet.swift $(ARGS)
 
 icon:  ## compile AppIcon.icon, then render every appearance
 	@rm -rf $(DD)/icon && mkdir -p $(DD)/icon/render

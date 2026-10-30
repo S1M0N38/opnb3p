@@ -28,7 +28,7 @@ struct ConnectionSection: View {
                 Divider()
 
                 ForEach(Array(hosts.enumerated()), id: \.element.id) { index, host in
-                    hostRow(host)
+                    hostRow(host, index: index)
                     if index < hosts.count - 1 {
                         Divider()
                     }
@@ -76,11 +76,12 @@ struct ConnectionSection: View {
                 .labelsHidden()
                 .toggleStyle(.switch)
                 .frame(width: controlColumn, height: 22, alignment: .trailing)
+                .accessibilityIdentifier(AXID.dualConnection)
         }
         .padding(.vertical, 12)
     }
 
-    private func hostRow(_ host: BudsSnapshot.Host) -> some View {
+    private func hostRow(_ host: BudsSnapshot.Host, index: Int) -> some View {
         HStack(spacing: 12) {
             Image(systemName: host.symbol)
                 .font(.system(size: 19))
@@ -134,6 +135,7 @@ struct ConnectionSection: View {
             .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel("Actions for \(host.name)")
+            .accessibilityIdentifier(AXID.hostMenu(index))
         }
         .padding(.vertical, 12)
     }
@@ -179,6 +181,7 @@ struct ConnectionSection: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Add device")
+        .accessibilityIdentifier(AXID.addDevice)
     }
 }
 
