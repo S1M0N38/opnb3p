@@ -57,7 +57,7 @@ struct SoundPane: View {
                         .padding(.vertical, 16)
                 }
 
-                HStack(spacing: 12) {
+                HStack(spacing: 0) {
                     Text("BassWave™")
                     Spacer(minLength: 16)
 
@@ -75,13 +75,15 @@ struct SoundPane: View {
                         Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
-                            .frame(width: 32, alignment: .trailing)
+                            .frame(width: 32, alignment: .leading)
+                            .padding(.leading, 4)
                     }
 
                     Toggle("BassWave", isOn: $model.bassOn)
                         .labelsHidden()
                         .toggleStyle(.switch)
                         .accessibilityLabel("BassWave")
+                        .padding(.leading, model.bassOn ? 28 : 0)
                 }
                 .frame(height: 43)
                 .padding(.horizontal, 3)
