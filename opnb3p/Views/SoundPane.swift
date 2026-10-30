@@ -16,16 +16,12 @@ struct SoundPane: View {
                 .padding(.vertical, 3)
 
                 if model.noiseMode == .cancellation {
-                    LabeledContent("Strength") {
-                        GlassSegmentedControl(
-                            options: BudsModel.NoiseLevel.allCases,
-                            title: \.rawValue,
-                            selection: $model.noiseLevel
-                        )
-                        .frame(width: 240)
-                        .alignmentGuide(.firstTextBaseline) { $0.height / 2 + 4 }
-                        .accessibilityLabel("Strength")
+                    Picker("Strength", selection: $model.noiseLevel) {
+                        ForEach(BudsModel.NoiseLevel.allCases) { level in
+                            Text(level.rawValue).tag(level)
+                        }
                     }
+                    .padding(.vertical, 3)
                 }
             } header: {
                 Text("Noise control")
@@ -85,8 +81,7 @@ struct SoundPane: View {
                         .accessibilityLabel("BassWave")
                         .padding(.leading, model.bassOn ? 12 : 0)
                 }
-                .frame(height: 43)
-                .padding(.horizontal, 3)
+                .frame(height: 24)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.bassOn)
             } header: {
                 Text("Equaliser")
