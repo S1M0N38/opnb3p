@@ -144,7 +144,7 @@ struct GesturesPane: View {
             }
             .labelsHidden()
             .pickerStyle(.menu)
-            .frame(width: 220)
+            .frame(width: 220, alignment: .trailing)
             .accessibilityLabel("\(step.wrappedValue.gesture.rawValue) action")
         }
         .padding(.horizontal, 16)
