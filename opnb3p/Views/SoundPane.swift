@@ -76,14 +76,14 @@ struct SoundPane: View {
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                             .frame(width: 32, alignment: .leading)
-                            .padding(.leading, 8)
+                            .padding(.leading, 12)
                     }
 
                     Toggle("BassWave", isOn: $model.bassOn)
                         .labelsHidden()
                         .toggleStyle(.switch)
                         .accessibilityLabel("BassWave")
-                        .padding(.leading, model.bassOn ? 22 : 0)
+                        .padding(.leading, model.bassOn ? 12 : 0)
                 }
                 .frame(height: 43)
                 .padding(.horizontal, 3)
