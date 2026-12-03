@@ -1,56 +1,39 @@
 import SwiftUI
 
-/// Case and both buds as one grouped list: one row per object, the name anchoring
-/// the row, placement as a quiet inline caption, and the battery on a trailing rail
-/// — bar first, then the right-aligned number it stands for.
+/// Case and both buds as one list: one row per object, the name anchoring the row,
+/// placement as a quiet inline caption, and the battery on a trailing rail.
 ///
-/// The gesture profile keeps its own fixed column so both buds' pop-ups and the
-/// three battery rails line up; the case row reserves the same column empty rather
-/// than letting its bar drift left.
+/// The rows are top-level children of the section, so `Form` owns the separators,
+/// the row heights and the alignment. Nothing here measures anything.
 struct OverviewSection: View {
     @Bindable var model: BudsModel
 
     private var buds: BudsSnapshot { model.snapshot }
 
-    private enum Metric {
-        static let icon: CGFloat = 24
-        static let iconGap: CGFloat = 12
-        static let popup: CGFloat = 116
-        static let popupGap: CGFloat = 16
-        static let barWidth: CGFloat = 96
-        static let barHeight: CGFloat = 6
-        static let percent: CGFloat = 44
-        static let rowPadding: CGFloat = 12
-    }
-
     var body: some View {
         Section {
-            VStack(spacing: 0) {
-                row(
-                    symbol: "earbuds.case",
-                    title: "Case",
-                    state: caseState,
-                    battery: buds.caseState.battery
-                )
-                divider
-                row(
-                    symbol: "earbuds.in.ear.left",
-                    title: "Left",
-                    state: budState(buds.left),
-                    battery: buds.left.battery,
-                    profile: $model.leftProfileID,
-                    side: "left"
-                )
-                divider
-                row(
-                    symbol: "earbuds.in.ear.right",
-                    title: "Right",
-                    state: budState(buds.right),
-                    battery: buds.right.battery,
-                    profile: $model.rightProfileID,
-                    side: "right"
-                )
-            }
+            row(
+                symbol: "earbuds.case",
+                title: "Case",
+                state: caseState,
+                battery: buds.caseState.battery
+            )
+            row(
+                symbol: "earbuds.in.ear.left",
+                title: "Left",
+                state: budState(buds.left),
+                battery: buds.left.battery,
+                profile: $model.leftProfileID,
+                side: "Left"
+            )
+            row(
+                symbol: "earbuds.in.ear.right",
+                title: "Right",
+                state: budState(buds.right),
+                battery: buds.right.battery,
+                profile: $model.rightProfileID,
+                side: "Right"
+            )
         } header: {
             Text("Buds and case")
         }
@@ -71,12 +54,8 @@ struct OverviewSection: View {
         bud.charging ? "\(bud.placement.rawValue) · Charging" : bud.placement.rawValue
     }
 
-    /// Spans the row content from the icon's leading edge, so the icon belongs
-    /// to the row it labels instead of sitting outside the separator.
-    private var divider: some View {
-        Divider()
-    }
-
+    /// `LabeledContent` puts the title leading and the controls trailing, and the
+    /// rail stays flush right whether or not the row carries a profile picker.
     private func row(
         symbol: String,
         title: String,
@@ -85,73 +64,50 @@ struct OverviewSection: View {
         profile: Binding<GestureProfile.ID>? = nil,
         side: String? = nil
     ) -> some View {
-        HStack(spacing: 0) {
-            Image(systemName: symbol)
-                .font(.system(size: 19, weight: .regular))
-                .foregroundStyle(.secondary)
-                .frame(width: Metric.icon, alignment: .center)
-                .accessibilityHidden(true)
-
-            Spacer().frame(width: Metric.iconGap)
-
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(title)
-                    .font(.body.weight(.medium))
-                Text(state)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-
-            Spacer(minLength: 16)
-
-            profileColumn(profile, side: side)
-
-            Spacer().frame(width: Metric.popupGap)
-
-            HStack(spacing: 8) {
-                Capsule()
-                    .fill(.quaternary)
-                    .frame(width: Metric.barWidth, height: Metric.barHeight)
-                    .overlay(alignment: .leading) {
-                        Capsule()
-                            .fill(battery > 20 ? Color.accentColor : .red)
-                            .frame(width: Metric.barWidth * CGFloat(battery) / 100, height: Metric.barHeight)
+        LabeledContent {
+            HStack(spacing: 10) {
+                if let profile, let side {
+                    Picker("\(side) gesture profile", selection: profile) {
+                        ForEach(model.profiles) { profile in
+                            Text(profile.name).tag(profile.id)
+                        }
                     }
-                    .accessibilityHidden(true)
-                Text("\(battery)%")
-                    .font(.callout.weight(.medium))
-                    .monospacedDigit()
-                    .foregroundStyle(.primary)
-                    .frame(width: Metric.percent, alignment: .trailing)
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .accessibilityIdentifier(side == "Left" ? AXID.leftProfile : AXID.rightProfile)
+                }
+                batteryRail(battery)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Battery \(battery) percent")
+        } label: {
+            Label {
+                HStack(spacing: 6) {
+                    Text(title)
+                    Text(state)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            } icon: {
+                Image(systemName: symbol)
+                    .foregroundStyle(.secondary)
+            }
         }
-        .padding(.vertical, Metric.rowPadding)
     }
 
-    @ViewBuilder
-    private func profileColumn(
-        _ selection: Binding<GestureProfile.ID>?,
-        side: String?
-    ) -> some View {
-        Group {
-            if let selection, let side {
-                Picker("\(side.capitalized) gesture profile", selection: selection) {
-                    ForEach(model.profiles) { profile in
-                        Text(profile.name).tag(profile.id)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .accessibilityIdentifier(side == "left" ? AXID.leftProfile : AXID.rightProfile)
-            } else {
-                Color.clear
-            }
+    private func batteryRail(_ level: Int) -> some View {
+        HStack(spacing: 8) {
+            ProgressView(value: Double(level), total: 100)
+                .progressViewStyle(.linear)
+                .tint(level > 20 ? .accentColor : .red)
+                .frame(width: 90)
+                .accessibilityHidden(true)
+            Text("\(level)%")
+                .font(.callout.weight(.medium))
+                .monospacedDigit()
+                .frame(width: 40, alignment: .trailing)
         }
-        .frame(width: Metric.popup, height: 24, alignment: .trailing)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Battery \(level) percent")
     }
 }
 
