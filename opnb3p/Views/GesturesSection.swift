@@ -3,12 +3,12 @@ import SwiftUI
 /// The gesture library. One card per profile: the editable name, the side chips
 /// that show where it is applied, and the destructive trash, then five 48 pt
 /// gesture rows. The toolbar owns add, so the pane has no plus.
-struct GesturesPane: View {
+struct GesturesSection: View {
     @Bindable var model: BudsModel
     @State private var profileToDelete: GestureProfile?
 
     var body: some View {
-        Form {
+        Group {
             ForEach(Array($model.profiles.enumerated()), id: \.element.id) { index, profile in
                 Section {
                     profileCard(profile, index: index)
@@ -18,8 +18,17 @@ struct GesturesPane: View {
                     }
                 }
             }
+
+            Section {
+                Button {
+                    model.addProfile()
+                } label: {
+                    Label("New profile", systemImage: "plus")
+                }
+                .help("Create a gesture profile")
+                .accessibilityIdentifier(AXID.addProfile)
+            }
         }
-        .formStyle(.grouped)
         .confirmationDialog(
             "Delete “\(profileToDelete?.name ?? "this profile")”?",
             isPresented: Binding(
@@ -155,6 +164,9 @@ struct GesturesPane: View {
 }
 
 #Preview {
-    GesturesPane(model: BudsModel(snapshot: .connected))
-        .frame(width: 800, height: 760)
+    Form {
+        GesturesSection(model: BudsModel(snapshot: .connected))
+    }
+    .formStyle(.grouped)
+    .frame(width: 680, height: 760)
 }

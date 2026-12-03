@@ -8,22 +8,6 @@ import Observation
 /// reaches the device yet.
 @Observable
 final class BudsModel {
-    enum Pane: String, CaseIterable, Identifiable {
-        case overview = "Overview"
-        case sound = "Sound"
-        case gestures = "Gestures"
-
-        var id: String { rawValue }
-
-        var symbol: String {
-            switch self {
-            case .overview: "earbuds"
-            case .sound: "waveform"
-            case .gestures: "hand.tap"
-            }
-        }
-    }
-
     /// Off and Transparency are modes; the three levels only exist under cancellation.
     enum NoiseMode: String, CaseIterable, Identifiable {
         case off = "Off"

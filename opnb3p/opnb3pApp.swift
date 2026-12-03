@@ -7,10 +7,10 @@ struct Opnb3pApp: App {
     @State private var model = BudsModel(snapshot: .connected)
 
     var body: some Scene {
-        WindowGroup("opnb3p") {
+        WindowGroup("Nord Buds 3 Pro") {
             ContentView(model: model)
         }
-        .defaultSize(width: 1120, height: 740)
+        .defaultSize(width: 680, height: 760)
         .commands {
             // Single-window utility: the app owns one window, so drop "New Window".
             CommandGroup(replacing: .newItem) {}

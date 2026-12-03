@@ -14,10 +14,6 @@ enum AXID {
     // Window chrome
     static let findMyBuds = "toolbar.find-my-buds"
 
-    static func sidebarRow(_ pane: BudsModel.Pane) -> String {
-        "sidebar.\(slug(pane.rawValue))"
-    }
-
     // Overview
     static let leftProfile = "overview.profile.left"
     static let rightProfile = "overview.profile.right"

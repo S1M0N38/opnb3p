@@ -7,7 +7,7 @@ import SwiftUI
 /// The gesture profile keeps its own fixed column so both buds' pop-ups and the
 /// three battery rails line up; the case row reserves the same column empty rather
 /// than letting its bar drift left.
-struct OverviewPane: View {
+struct OverviewSection: View {
     @Bindable var model: BudsModel
 
     private var buds: BudsSnapshot { model.snapshot }
@@ -24,45 +24,42 @@ struct OverviewPane: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                VStack(spacing: 0) {
-                    row(
-                        symbol: "earbuds.case",
-                        title: "Case",
-                        state: caseState,
-                        battery: buds.caseState.battery
-                    )
-                    divider
-                    row(
-                        symbol: "earbuds.in.ear.left",
-                        title: "Left",
-                        state: budState(buds.left),
-                        battery: buds.left.battery,
-                        profile: $model.leftProfileID,
-                        side: "left"
-                    )
-                    divider
-                    row(
-                        symbol: "earbuds.in.ear.right",
-                        title: "Right",
-                        state: budState(buds.right),
-                        battery: buds.right.battery,
-                        profile: $model.rightProfileID,
-                        side: "right"
-                    )
-                }
-            } header: {
-                Text("Buds and case")
+        Section {
+            VStack(spacing: 0) {
+                row(
+                    symbol: "earbuds.case",
+                    title: "Case",
+                    state: caseState,
+                    battery: buds.caseState.battery
+                )
+                divider
+                row(
+                    symbol: "earbuds.in.ear.left",
+                    title: "Left",
+                    state: budState(buds.left),
+                    battery: buds.left.battery,
+                    profile: $model.leftProfileID,
+                    side: "left"
+                )
+                divider
+                row(
+                    symbol: "earbuds.in.ear.right",
+                    title: "Right",
+                    state: budState(buds.right),
+                    battery: buds.right.battery,
+                    profile: $model.rightProfileID,
+                    side: "right"
+                )
             }
-
-            Section {
-                ConnectionSection(model: model)
-            } header: {
-                Text("Connection")
-            }
+        } header: {
+            Text("Buds and case")
         }
-        .formStyle(.grouped)
+
+        Section {
+            ConnectionSection(model: model)
+        } header: {
+            Text("Connection")
+        }
     }
 
     private var caseState: String {
@@ -159,6 +156,9 @@ struct OverviewPane: View {
 }
 
 #Preview {
-    OverviewPane(model: BudsModel(snapshot: .connected))
-        .frame(width: 800, height: 700)
+    Form {
+        OverviewSection(model: BudsModel(snapshot: .connected))
+    }
+    .formStyle(.grouped)
+    .frame(width: 680, height: 620)
 }

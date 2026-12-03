@@ -1,61 +1,30 @@
 import SwiftUI
 
-/// The app's single window: a settings-style sidebar and one pane at a time.
+/// The app's single window: everything the buds can be told, on one page.
 ///
-/// Every edit lives in `BudsModel`; no write reaches the buds until the Bluetooth
-/// link exists.
+/// Three sections rather than three panes. The whole surface is about two screens
+/// tall, and this app is opened to change one thing and closed again — navigation
+/// that has to be re-learned on every visit costs more than scrolling saves.
 struct ContentView: View {
     @Bindable var model: BudsModel
-    @State private var pane: BudsModel.Pane?
-
-    init(model: BudsModel, startPane: BudsModel.Pane = .overview) {
-        self.model = model
-        _pane = State(initialValue: startPane)
-    }
 
     var body: some View {
-        NavigationSplitView {
-            List(BudsModel.Pane.allCases, selection: $pane) { item in
-                Label(item.rawValue, systemImage: item.symbol)
-                    .tag(item)
-                    .accessibilityIdentifier(AXID.sidebarRow(item))
-            }
-            .navigationSplitViewColumnWidth(min: 190, ideal: 200)
-        } detail: {
-            detail
+        Form {
+            OverviewSection(model: model)
+            SoundSection(model: model)
+            GesturesSection(model: model)
         }
-        .navigationTitle(pane?.rawValue ?? BudsModel.Pane.overview.rawValue)
+        .formStyle(.grouped)
+        .frame(minWidth: 600, minHeight: 560)
         .toolbar {
-            if pane == .overview {
-                ToolbarItem(placement: .primaryAction) {
-                    findMyBudsButton
-                }
+            ToolbarItem(placement: .primaryAction) {
+                findMyBudsButton
             }
-            if pane == .gestures {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        model.addProfile()
-                    } label: {
-                        Label("New profile", systemImage: "plus")
-                    }
-                    .help("Create a gesture profile")
-                    .accessibilityIdentifier(AXID.addProfile)
-                }
-            }
-        }
-        .frame(minWidth: 900, minHeight: 620)
-    }
-
-    @ViewBuilder private var detail: some View {
-        switch pane ?? .overview {
-        case .overview: OverviewPane(model: model)
-        case .sound: SoundPane(model: model)
-        case .gestures: GesturesPane(model: model)
         }
     }
 
     /// Idle a bell; while the buds ring the same item turns red. No label: the
-    /// hover text names the action, as the `+` on Gestures does.
+    /// hover text names the action.
     private var findMyBudsButton: some View {
         Button {
             model.ringing.toggle()
@@ -71,10 +40,10 @@ struct ContentView: View {
 
 #Preview("Connected") {
     ContentView(model: BudsModel(snapshot: .connected))
-        .frame(width: 1000, height: 700)
+        .frame(width: 680, height: 760)
 }
 
 #Preview("Lid shut") {
     ContentView(model: BudsModel(snapshot: .asleepInCase))
-        .frame(width: 1000, height: 700)
+        .frame(width: 680, height: 760)
 }

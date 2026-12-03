@@ -14,9 +14,9 @@ other OnePlus models have (Zen mode, AI Translate, Spotify Tap, GMN) store on th
 never dispatch, so the UI must not offer them: an option list is a fact about this device, not a
 guess.
 
-State: UI skeleton, no Bluetooth code yet. The Round 2 shell is the app: `ContentView` is a
-`NavigationSplitView` over three panes, all editing an `@Observable` `BudsModel` seeded from
-measured sample snapshots. Every edit is local; no write reaches the buds. The checkout
+State: UI skeleton, no Bluetooth code yet. The app is a single window: one `Form` with three
+sections — buds, sound, gestures — all editing an `@Observable` `BudsModel` seeded from measured
+sample snapshots. Every edit is local; no write reaches the buds. The checkout
 directory is `~/Developer/projects/opnb3p`; project, target, product and bundle are all `opnb3p`.
 
 **Prior research lives in `../../buds`** (`~/Developer/buds`) — a private repo with a working CLI
@@ -49,13 +49,12 @@ opnb3p/
   Model/GestureProfile.swift a named set of five gestures for one bud
   Model/BudsModel.swift      @Observable editable state; the seam CoreBluetooth will feed
   Model/SampleBuds.swift     measured sample snapshots for previews and the app today
-  Views/ContentView.swift    sidebar + pane switch; the app's single window
-  Views/OverviewPane.swift   case, buds, battery rails, per-bud profile, dual connection
-  Views/SoundPane.swift      noise control, listening, EQ, BassWave
+  Views/ContentView.swift    the app's single window: one Form, three sections
+  Views/OverviewSection.swift  case, buds, battery rails, per-bud profile, dual connection
+  Views/SoundSection.swift   noise control, listening, EQ, BassWave
   Views/ConnectionSection.swift dual connection switch, linked hosts, add flow
   Views/PairDeviceSheet.swift   the case-button pairing steps
-  Views/GesturesPane.swift   the profile library
-  Views/BatteryDial.swift    ring battery level
+  Views/GesturesSection.swift  the profile library
   Accessibility/AXID.swift   stable identifier for every control an agent or test drives
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
@@ -94,7 +93,7 @@ captures the window; `make ui`, `make shot`, `make ax` do one part. Then:
 
 ```
 .build/axctl find  "id:sound.eq-preset"
-.build/axctl select "id:sidebar.sound"     # list row, no focus stolen
+.build/axctl select "id:sound.eq-preset"     # list row, no focus stolen
 .build/axctl press  "id:sound.game-mode"
 .build/axctl set    "id:sound.basswave.level" AXValue 7
 .build/axctl click  "id:connection.host.0.menu"
