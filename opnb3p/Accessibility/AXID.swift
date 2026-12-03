@@ -14,6 +14,9 @@ enum AXID {
     // Window chrome
     static let findMyBuds = "toolbar.find-my-buds"
 
+    // Link
+    static let linkNotice = "link.notice"
+
     // Overview
     static let leftProfile = "overview.profile.left"
     static let rightProfile = "overview.profile.right"

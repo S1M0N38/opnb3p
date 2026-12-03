@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import opnb3p
 
@@ -48,6 +49,47 @@ struct BudsModelTests {
 
     @Test func theSnapshotSeedsTheNoiseItMeasured() {
         #expect(connected().noise == .deep)
+    }
+
+    // MARK: Link and notice
+
+    @Test func aLiveLinkSaysNothing() {
+        #expect(connected().notice == nil)
+        #expect(connected().isLive)
+    }
+
+    @Test func asleepInCaseIsNotFoundPlusADockedReading() {
+        let asleep = BudsModel(
+            snapshot: .asleepInCase,
+            link: .notFound,
+            lastSeen: Date(timeIntervalSince1970: 0)
+        )
+        #expect(asleep.notice?.hasPrefix("Asleep in case") == true)
+        #expect(asleep.notice?.contains("last seen") == true)
+        #expect(asleep.isLive == false)
+    }
+
+    @Test func theSameFailureReadsDifferentlyWithTheLidOpen() {
+        let open = BudsModel(snapshot: .connected, link: .notFound)
+        #expect(open.notice == "Buds not found")
+    }
+
+    @Test(arguments: [
+        (BudsModel.Link.busy, "Phone has the buds"),
+        (.bluetoothOff, "Bluetooth is off"),
+        (.permissionDenied, "Bluetooth permission needed"),
+        (.linkLost, "Connection lost"),
+        (.idle, "Not connected"),
+        (.connecting, "Connecting…"),
+    ])
+    func everyFailureHasSomethingToSay(_ link: BudsModel.Link, _ expected: String) {
+        #expect(BudsModel(snapshot: .connected, link: link).notice == expected)
+    }
+
+    @Test func everyStateButReadyLeavesNothingToWriteTo() {
+        for link in [BudsModel.Link.idle, .connecting, .notFound, .busy, .bluetoothOff, .permissionDenied, .linkLost] {
+            #expect(BudsModel(snapshot: .connected, link: link).isLive == false)
+        }
     }
 
     @Test func newProfilesAreNumberedInOrder() {

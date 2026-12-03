@@ -41,12 +41,10 @@ extension BudsSnapshot {
     ]
 
     static let connected = BudsSnapshot(
-        link: .connected,
         firmware: "155.155.100",
         left: .init(placement: .inEar, battery: 90, charging: false),
         right: .init(placement: .outOfCase, battery: 100, charging: false),
         caseState: .init(battery: 80, lidOpen: true, pluggedIn: false),
-        lastSeen: "now",
         noise: .deep,
         eq: "Balanced",
         bass: 2,
@@ -65,12 +63,10 @@ extension BudsSnapshot {
     )
 
     static let phoneHasBuds = BudsSnapshot(
-        link: .phoneHasBuds,
         firmware: "155.155.100",
         left: .init(placement: .inCase, battery: 90, charging: false),
         right: .init(placement: .inCase, battery: 100, charging: false),
         caseState: .init(battery: 80, lidOpen: true, pluggedIn: false),
-        lastSeen: "18:04",
         noise: .deep,
         eq: "Balanced",
         bass: 2,
@@ -89,12 +85,10 @@ extension BudsSnapshot {
     )
 
     static let asleepInCase = BudsSnapshot(
-        link: .asleepInCase,
         firmware: "155.155.100",
         left: .init(placement: .inCase, battery: 90, charging: true),
         right: .init(placement: .inCase, battery: 100, charging: false),
         caseState: .init(battery: 80, lidOpen: false, pluggedIn: false),
-        lastSeen: "12:41",
         noise: .deep,
         eq: "Balanced",
         bass: 2,
@@ -112,13 +106,13 @@ extension BudsSnapshot {
         profile: "Default"
     )
 
+    /// Permission was refused after the buds had already been read once, so the
+    /// numbers are last-known, not unknown. Zeroes here would claim a dead battery.
     static let bluetoothDenied = BudsSnapshot(
-        link: .permissionDenied,
         firmware: "155.155.100",
-        left: .init(placement: .inCase, battery: 0, charging: false),
-        right: .init(placement: .inCase, battery: 0, charging: false),
-        caseState: .init(battery: 0, lidOpen: true, pluggedIn: false),
-        lastSeen: "—",
+        left: .init(placement: .inCase, battery: 90, charging: false),
+        right: .init(placement: .inCase, battery: 100, charging: false),
+        caseState: .init(battery: 80, lidOpen: true, pluggedIn: false),
         noise: .off,
         eq: "Balanced",
         bass: 0,

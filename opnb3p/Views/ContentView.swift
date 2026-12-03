@@ -9,12 +9,17 @@ struct ContentView: View {
     @Bindable var model: BudsModel
 
     var body: some View {
-        Form {
-            OverviewSection(model: model)
-            SoundSection(model: model)
-            GesturesSection(model: model)
+        VStack(spacing: 0) {
+            LinkBanner(model: model)
+
+            Form {
+                OverviewSection(model: model)
+                SoundSection(model: model)
+                GesturesSection(model: model)
+            }
+            .formStyle(.grouped)
+            .disabled(!model.isLive)
         }
-        .formStyle(.grouped)
         .frame(minWidth: 600, minHeight: 560)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -33,6 +38,7 @@ struct ContentView: View {
                 .foregroundStyle(model.ringing ? Color.red : Color.primary)
         }
         .help(model.ringing ? "Stop ringing" : "Find my buds")
+        .disabled(!model.isLive)
         .accessibilityLabel(model.ringing ? "Stop ringing" : "Find my buds")
         .accessibilityIdentifier(AXID.findMyBuds)
     }
@@ -43,7 +49,25 @@ struct ContentView: View {
         .frame(width: 680, height: 760)
 }
 
-#Preview("Lid shut") {
-    ContentView(model: BudsModel(snapshot: .asleepInCase))
+#Preview("Asleep in case") {
+    ContentView(model: BudsModel(
+        snapshot: .asleepInCase,
+        link: .notFound,
+        lastSeen: .now.addingTimeInterval(-3 * 3600)
+    ))
+    .frame(width: 680, height: 760)
+}
+
+#Preview("Phone has the buds") {
+    ContentView(model: BudsModel(
+        snapshot: .phoneHasBuds,
+        link: .busy,
+        lastSeen: .now.addingTimeInterval(-60)
+    ))
+    .frame(width: 680, height: 760)
+}
+
+#Preview("Permission needed") {
+    ContentView(model: BudsModel(snapshot: .bluetoothDenied, link: .permissionDenied))
         .frame(width: 680, height: 760)
 }

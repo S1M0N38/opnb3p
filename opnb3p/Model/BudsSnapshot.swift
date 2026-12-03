@@ -6,32 +6,6 @@ import Foundation
 /// is the fw155 handler table: bytes 0x01 through 0x11 plus none. Bytes at 0x12
 /// and up store on the device but never dispatch, so they are deliberately absent.
 struct BudsSnapshot: Sendable {
-    enum Link: Sendable {
-        case connected, phoneHasBuds, asleepInCase, permissionDenied, noDevice
-
-        var title: String {
-            switch self {
-            case .connected: "Connected"
-            case .phoneHasBuds: "Phone has the buds"
-            case .asleepInCase: "Asleep in case"
-            case .permissionDenied: "Bluetooth permission needed"
-            case .noDevice: "No buds found"
-            }
-        }
-
-        var detail: String {
-            switch self {
-            case .connected: "Live"
-            case .phoneHasBuds: "HeyMelody holds the channel on the paired phone"
-            case .asleepInCase: "Lid shut: the radio is off, not a failed connection"
-            case .permissionDenied: "Grant it in System Settings, then reconnect"
-            case .noDevice: "Open the lid and bring the case within a metre"
-            }
-        }
-
-        var isLive: Bool { self == .connected }
-    }
-
     enum Placement: String, Sendable {
         case inCase = "In case", outOfCase = "Out of case", inEar = "In ear"
     }
@@ -104,12 +78,10 @@ struct BudsSnapshot: Sendable {
         var playing: Bool
     }
 
-    var link: Link
     var firmware: String
     var left: Bud
     var right: Bud
     var caseState: CaseState
-    var lastSeen: String
     var noise: Noise
     var eq: String
     var bass: Int
