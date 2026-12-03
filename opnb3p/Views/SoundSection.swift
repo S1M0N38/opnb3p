@@ -15,6 +15,7 @@ struct SoundSection: View {
                     Text(noise.rawValue).tag(noise)
                 }
             }
+            .accessibilityLabel("Noise control")
             .accessibilityIdentifier(AXID.noiseControl)
 
             Toggle("Game mode", isOn: $model.gameMode)

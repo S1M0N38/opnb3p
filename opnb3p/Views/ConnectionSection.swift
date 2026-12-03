@@ -61,24 +61,21 @@ struct ConnectionSection: View {
         }
     }
 
+    /// The toggle is the row, not a control nested in one: a Toggle wrapped in an
+    /// HStack is still found by identifier but has no accessibility action, so
+    /// VoiceOver and the keyboard cannot flip it. The audit caught exactly that.
     private var switchRow: some View {
-        HStack(spacing: 12) {
-            Text("Dual connection")
-                .font(.body.weight(.medium))
-
-            Spacer(minLength: 12)
-
-            if model.dualConnect {
-                value("\(hosts.count) of \(linksMax) links")
+        Toggle(isOn: $model.dualConnect) {
+            HStack(spacing: 8) {
+                Text("Dual connection")
+                if model.dualConnect {
+                    Text("\(hosts.count) of \(linksMax) links")
+                        .foregroundStyle(.secondary)
+                }
             }
-
-            Toggle("Dual connection", isOn: $model.dualConnect)
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .frame(width: controlColumn, height: 22, alignment: .trailing)
-                .accessibilityIdentifier(AXID.dualConnection)
         }
-        .padding(.vertical, 12)
+        .toggleStyle(.switch)
+        .accessibilityIdentifier(AXID.dualConnection)
     }
 
     private func hostRow(_ host: BudsSnapshot.Host, index: Int) -> some View {

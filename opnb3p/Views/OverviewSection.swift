@@ -105,9 +105,8 @@ struct OverviewSection: View {
                 .font(.callout.weight(.medium))
                 .monospacedDigit()
                 .frame(width: 40, alignment: .trailing)
+                .accessibilityLabel("Battery \(level) percent")
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Battery \(level) percent")
     }
 }
 
