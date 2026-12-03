@@ -25,6 +25,20 @@ final class BudsModel {
         var id: String { rawValue }
     }
 
+    /// The five states the firmware accepts, as the one list a person chooses from.
+    /// Off and Transparency are modes of their own; the three levels exist only
+    /// under cancellation, which is the split `noiseMode` + `noiseLevel` keep for
+    /// the wire.
+    enum Noise: String, CaseIterable, Identifiable {
+        case off = "Off"
+        case transparency = "Transparency"
+        case low = "Low"
+        case medium = "Medium"
+        case deep = "Deep"
+
+        var id: String { rawValue }
+    }
+
     enum EQPreset: String, CaseIterable, Identifiable {
         case balanced = "Balanced"
         case clearVocals = "Clear Vocals"
@@ -45,6 +59,31 @@ final class BudsModel {
     var ringing = false
     var noiseMode: NoiseMode
     var noiseLevel: NoiseLevel
+
+    /// One control, five states, both directions kept consistent with the wire split.
+    var noise: Noise {
+        get {
+            switch noiseMode {
+            case .off: .off
+            case .transparency: .transparency
+            case .cancellation:
+                switch noiseLevel {
+                case .low: .low
+                case .medium: .medium
+                case .deep: .deep
+                }
+            }
+        }
+        set {
+            switch newValue {
+            case .off: (noiseMode, noiseLevel) = (.off, .deep)
+            case .transparency: (noiseMode, noiseLevel) = (.transparency, .deep)
+            case .low: (noiseMode, noiseLevel) = (.cancellation, .low)
+            case .medium: (noiseMode, noiseLevel) = (.cancellation, .medium)
+            case .deep: (noiseMode, noiseLevel) = (.cancellation, .deep)
+            }
+        }
+    }
     var gameMode: Bool
     var autoPlayPause: Bool
     var dualConnect: Bool

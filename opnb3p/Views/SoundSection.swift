@@ -1,64 +1,40 @@
 import SwiftUI
 
 /// Noise control, listening behaviour, equaliser and BassWave.
+///
+/// One noise control, not two. A picker that grows a second picker depending on
+/// its first value is a two-step flow for a one-step decision; the model keeps
+/// the mode/level split the firmware uses, this section shows the five states.
 struct SoundSection: View {
     @Bindable var model: BudsModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// A native form row adds 21 pt around its content, so 27 pt lands on the
-    /// 48 pt Overview row. The last row in a section rounds one point short.
-    private let rowHeight: CGFloat = 27
-    private let lastRowHeight: CGFloat = 28
 
     var body: some View {
         Section {
-            HStack(spacing: 12) {
-                Text("Noise control")
-                Spacer(minLength: 16)
-
-                if model.noiseMode == .cancellation {
-                    Picker("Strength", selection: $model.noiseLevel) {
-                        ForEach(BudsModel.NoiseLevel.allCases) { level in
-                            Text(level.rawValue).tag(level)
-                        }
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.menu)
-                    .accessibilityIdentifier(AXID.noiseStrength)
+            Picker("Noise control", selection: $model.noise) {
+                ForEach(BudsModel.Noise.allCases) { noise in
+                    Text(noise.rawValue).tag(noise)
                 }
-
-                Picker("Noise control", selection: $model.noiseMode) {
-                    ForEach(BudsModel.NoiseMode.allCases) { mode in
-                        Text(mode.rawValue).tag(mode)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .accessibilityIdentifier(AXID.noiseControl)
             }
-            .frame(height: rowHeight)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.noiseMode)
+            .accessibilityIdentifier(AXID.noiseControl)
 
             Toggle("Game mode", isOn: $model.gameMode)
                 .toggleStyle(.switch)
-                .frame(height: rowHeight)
-                .accessibilityLabel("Game mode")
                 .accessibilityIdentifier(AXID.gameMode)
+
             Toggle("Auto play / pause", isOn: $model.autoPlayPause)
                 .toggleStyle(.switch)
-                .frame(height: lastRowHeight)
-                .accessibilityLabel("Auto play / pause")
                 .accessibilityIdentifier(AXID.autoPlayPause)
         } header: {
             Text("Listening")
         }
 
         Section {
-            HStack(spacing: 0) {
-                Text("BassWave™")
-                Spacer(minLength: 16)
+            Toggle("BassWave™", isOn: $model.bassOn)
+                .toggleStyle(.switch)
+                .accessibilityIdentifier(AXID.bassWave)
 
-                if model.bassOn {
+            LabeledContent("Level") {
+                HStack(spacing: 8) {
                     Slider(
                         value: Binding(
                             get: { Double(model.bass) },
@@ -66,46 +42,32 @@ struct SoundSection: View {
                         ),
                         in: -10...10
                     )
-                    .frame(width: 220)
                     .accessibilityLabel("BassWave level")
                     .accessibilityIdentifier(AXID.bassWaveLevel)
 
                     Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
-                        .frame(width: 32, alignment: .leading)
-                        .padding(.leading, 12)
+                        .frame(width: 28, alignment: .trailing)
                 }
-
-                Toggle("BassWave", isOn: $model.bassOn)
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .accessibilityLabel("BassWave")
-                    .accessibilityIdentifier(AXID.bassWave)
-                    .padding(.leading, model.bassOn ? 12 : 0)
             }
-            .frame(height: rowHeight)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.bassOn)
+            .disabled(!model.bassOn)
+
             Picker("Preset", selection: $model.eqPreset) {
                 ForEach(BudsModel.EQPreset.allCases) { preset in
                     Text(preset.rawValue).tag(preset)
                 }
             }
-            .frame(height: lastRowHeight)
-            .accessibilityLabel("Preset")
             .accessibilityIdentifier(AXID.eqPreset)
 
             if model.eqPreset == .custom {
                 EQCurveEditor(gains: $model.gains)
-                    .padding(.horizontal, 3)
-                    .padding(.vertical, 16)
+                    .padding(.vertical, 12)
             }
-
         } header: {
             Text("Equaliser")
         }
     }
-
 }
 
 #Preview("Preset") {
@@ -113,7 +75,7 @@ struct SoundSection: View {
         SoundSection(model: BudsModel(snapshot: .connected))
     }
     .formStyle(.grouped)
-    .frame(width: 680, height: 460)
+    .frame(width: 680, height: 420)
 }
 
 #Preview("Custom") {
@@ -125,5 +87,5 @@ struct SoundSection: View {
         }())
     }
     .formStyle(.grouped)
-    .frame(width: 680, height: 700)
+    .frame(width: 680, height: 660)
 }

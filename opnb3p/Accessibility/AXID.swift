@@ -28,7 +28,6 @@ enum AXID {
 
     // Sound
     static let noiseControl = "sound.noise-control"
-    static let noiseStrength = "sound.noise-strength"
     static let gameMode = "sound.game-mode"
     static let autoPlayPause = "sound.auto-play-pause"
     static let bassWave = "sound.basswave"
