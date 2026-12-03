@@ -1,10 +1,14 @@
 import XCTest
 
-/// The audit lane: the real Accessibility Inspector checks, plus the one screenshot
-/// channel that needs no Screen Recording grant.
+/// The audit lane: the real Accessibility Inspector checks, plus the identifier
+/// sweep over the controls that exist in every state.
 ///
 /// A UI test cannot be made invisible — it activates the app to drive it — so this
 /// target runs as its own step, never alongside a manual check.
+///
+/// There is no screenshot test here. `XCUIElement.screenshot()` fails outright when
+/// the window manager has parked the window offscreen, which made it a coin toss;
+/// `make shot` captures the same window now that the shell has Screen Recording.
 final class AuditTests: XCTestCase {
     /// Controls that exist in every state. Anything conditional (the add-device
     /// button hides once two hosts are linked) belongs to a named state, and gets
@@ -64,17 +68,5 @@ final class AuditTests: XCTestCase {
                 "no control answers to \(identifier)"
             )
         }
-    }
-
-    @MainActor
-    func testWindowCapturesWithoutScreenRecording() {
-        let app = XCUIApplication()
-        app.launch()
-        let window = app.windows.firstMatch
-        XCTAssertTrue(window.waitForExistence(timeout: 5))
-        let attachment = XCTAttachment(screenshot: window.screenshot())
-        attachment.name = "window"
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 }
