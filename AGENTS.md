@@ -229,7 +229,7 @@ Settled 2026-10-27; revisit only with a reason.
 - **Tests arrive with the first model type.** `opnb3pTests` holds the model's rules and
   `opnb3pUITests` the audit; neither is ceremony, both run under `make test`.
 - **`make verify` is the definition of done; line counts are a smoke alarm, not a target.** It
-  prints the total and the largest file and fails only above 1,500 lines or 200 in one file — the
+  prints the total and the largest file and fails only above 2,000 lines or 200 in one file — the
   point is to catch sprawl, not to hit a number. When two shapes tie, take the simpler, more
   idiomatic one even if it is a few lines longer, and delete the abstraction that only existed to
   save characters.

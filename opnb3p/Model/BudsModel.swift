@@ -49,27 +49,27 @@ final class BudsModel {
     var snapshot: BudsSnapshot
 
     var profiles: [GestureProfile]
-    var leftProfileID: GestureProfile.ID
-    var rightProfileID: GestureProfile.ID
-    var ringing = false
+    var leftProfileID: GestureProfile.ID { didSet { onEdit(leftProfileID != oldValue) { await self.applyGestures(side: 1) } } }
+    var rightProfileID: GestureProfile.ID { didSet { onEdit(rightProfileID != oldValue) { await self.applyGestures(side: 2) } } }
+    var ringing = false { didSet { onEdit(ringing != oldValue) { await self.applyRing() } } }
     var link: Link
     /// When the readings below were last true. Without it a cold open cannot tell
     /// "no buds" from "buds asleep since lunch".
     var lastSeen: Date?
     /// The mode the app believes is in force. Reads answer with the *effect* — with Auto engaged they
     /// report the level it chose — so this is corrected by pushes, never guessed from a read alone.
-    var noise: BudsSnapshot.Noise
+    var noise: BudsSnapshot.Noise { didSet { onEdit(noise != oldValue) { await self.applyNoise() } } }
     /// What the buds are applying right now, which differs from `noise` only under Auto.
     var effectiveNoise: BudsSnapshot.Noise
 
-    var gameMode: Bool
-    var autoPlayPause: Bool
-    var dualConnect: Bool
+    var gameMode: Bool { didSet { onEdit(gameMode != oldValue) { await self.applyFeature(.gameMode, self.gameMode) } } }
+    var autoPlayPause: Bool { didSet { onEdit(autoPlayPause != oldValue) { await self.applyFeature(.autoPlayPause, self.autoPlayPause) } } }
+    var dualConnect: Bool { didSet { onEdit(dualConnect != oldValue) { await self.applyFeature(.dualConnection, self.dualConnect) } } }
     var hosts: [BudsSnapshot.Host]
-    var eqPreset: EQPreset
+    var eqPreset: EQPreset { didSet { onEdit(eqPreset != oldValue) { await self.applyPreset() } } }
     var gains = [6, 0, -5, 0, 0, 0]
-    var bassOn: Bool
-    var bass: Int
+    var bassOn: Bool { didSet { onEdit(bassOn != oldValue) { await self.applyFeature(.bassWave, self.bassOn) } } }
+    var bass: Int { didSet { onEdit(bass != oldValue) { await self.applyBass() } } }
     /// BassWave's own range, read from `0124` rather than assumed to be −10…+10.
     var bassRange: ClosedRange<Int> = -10...10
 
@@ -93,6 +93,15 @@ final class BudsModel {
         self.effectiveNoise = snapshot.noise
     }
 
+    /// True while the model is being filled from the buds, so a push does not bounce back as a write.
+    var isFilling = false
+
+    /// A user edit: write it only when the link is live and the change did not come from the buds.
+    private func onEdit(_ changed: Bool, _ work: @escaping () async -> Void) {
+        guard !isFilling, changed, isLive else { return }
+        Task { await work() }
+    }
+
     var connectedHosts: [BudsSnapshot.Host] {
         hosts.filter(\.isConnected)
     }
@@ -111,6 +120,22 @@ final class BudsModel {
 
     /// New profiles get an incremental Custom N name; the user can rename them.
     private var nextCustomNumber = 1
+
+    /// Changing an action in the library writes it out if a bud is running that profile. The device takes
+    /// the whole table, so one write covers both sides when they share a profile.
+    func setAction(_ action: BudsSnapshot.Action, for gesture: BudsSnapshot.Gesture, in profile: GestureProfile.ID) {
+        guard
+            let index = profiles.firstIndex(where: { $0.id == profile }),
+            let step = profiles[index].steps.firstIndex(where: { $0.gesture == gesture }),
+            profiles[index].steps[step].action != action
+        else { return }
+        profiles[index].steps[step].action = action
+        if leftProfileID == profile {
+            Task { await applyGestures(side: 1) }
+        } else if rightProfileID == profile {
+            Task { await applyGestures(side: 2) }
+        }
+    }
 
     /// A new profile starts from the rows the right bud is running, not from a table of our own.
     func addProfile() {

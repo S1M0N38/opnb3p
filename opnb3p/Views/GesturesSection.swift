@@ -17,12 +17,12 @@ struct GesturesSection: View {
                         .accessibilityIdentifier(AXID.profileName(index))
 
                     ForEach(profile.steps) { $step in
-                        Picker(step.gesture.rawValue, selection: $step.action) {
-                            ForEach(BudsSnapshot.Action.allCases, id: \.self) { action in
-                                Text(action.rawValue).tag(action)
-                            }
-                        }
-                        .accessibilityIdentifier(AXID.gestureAction(index, step.gesture))
+                        GestureActionRow(
+                            model: model,
+                            profile: profile.wrappedValue,
+                            step: $step,
+                            identifier: AXID.gestureAction(index, step.gesture)
+                        )
                     }
 
                     Button("Delete Profile", role: .destructive) {
@@ -88,4 +88,29 @@ struct GesturesSection: View {
     }
     .formStyle(.grouped)
     .frame(width: 680, height: 760)
+}
+
+/// One gesture's action. Editing it is a write when a bud is running that profile, so the picker talks
+/// to the model instead of binding straight into the library array.
+private struct GestureActionRow: View {
+    let model: BudsModel
+    let profile: GestureProfile
+    @Binding var step: GestureStep
+    let identifier: String
+
+    var body: some View {
+        Picker(step.gesture.rawValue, selection: selection) {
+            ForEach(BudsSnapshot.Action.allCases, id: \.self) { candidate in
+                Text(candidate.rawValue).tag(candidate)
+            }
+        }
+        .accessibilityIdentifier(identifier)
+    }
+
+    private var selection: Binding<BudsSnapshot.Action> {
+        Binding(
+            get: { step.action },
+            set: { model.setAction($0, for: step.gesture, in: profile.id) }
+        )
+    }
 }

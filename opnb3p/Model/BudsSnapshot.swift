@@ -59,12 +59,30 @@ struct BudsSnapshot: Sendable {
         case left = "Left", right = "Right"
     }
 
-    enum Gesture: String, Sendable, CaseIterable {
+    /// The gesture column of a `0108` row. There is no `slide` row on this unit: five gestures, not six.
+    enum Gesture: String, Sendable, CaseIterable, Identifiable {
         case single = "Single tap"
         case double = "Double tap"
         case triple = "Triple tap"
         case hold = "Touch and hold"
         case longHold = "Super-long press"
+
+        var id: String { rawValue }
+
+        var code: UInt8 {
+            switch self {
+            case .single: 0x01
+            case .double: 0x02
+            case .triple: 0x03
+            case .hold: 0x04
+            case .longHold: 0x06
+            }
+        }
+
+        init?(code: UInt8) {
+            guard let match = BudsSnapshot.Gesture.allCases.first(where: { $0.code == code }) else { return nil }
+            self = match
+        }
     }
 
     /// The actions the fw155 handler table dispatches, with the bytes it dispatches them on.

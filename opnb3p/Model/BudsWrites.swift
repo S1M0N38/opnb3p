@@ -1,0 +1,72 @@
+import Foundation
+
+/// One function per control the app can change, each with the read that proves it landed.
+///
+/// The ack is not evidence: presets above 6 and masks like `02` are acked and then ignored.
+extension BudsModel {
+    // MARK: - writes
+
+    /// The noise mode. Auto is written as `80`; the read afterwards reports the level it picked, so the
+    /// mode stands and only the effective level moves.
+    func applyNoise() async {
+        guard isLive else { return }
+        _ = await device.request(Write.noise, [0x01, 0x01, noise.mask])
+        try? await Task.sleep(for: .milliseconds(700))
+        await readNoise()
+    }
+
+    func applyFeature(_ feature: Feature, _ on: Bool) async {
+        guard isLive else { return }
+        _ = await device.request(Write.feature, [feature.rawValue, on ? 0x01 : 0x00])
+        try? await Task.sleep(for: .milliseconds(400))
+        await readFeatures()
+    }
+
+    /// Presets above 6 are acked and ignored, so this reads the stored value back rather than trusting
+    /// the ack.
+    func applyPreset() async {
+        guard isLive else { return }
+        _ = await device.request(Write.preset, [eqPreset.preset])
+        try? await Task.sleep(for: .milliseconds(400))
+        await readPreset()
+    }
+
+    /// The range travels with the value: the device takes all three and rejects a value outside them.
+    func applyBass() async {
+        guard isLive else { return }
+        let low = UInt8(bitPattern: Int8(clamping: bassRange.lowerBound))
+        let high = UInt8(bitPattern: Int8(clamping: bassRange.upperBound))
+        let current = UInt8(bitPattern: Int8(clamping: bass))
+        _ = await device.request(Write.bass, [low, high, current])
+        try? await Task.sleep(for: .milliseconds(300))
+        await readBass()
+    }
+
+    func applyRing() async {
+        guard isLive else { return }
+        _ = await device.request(Write.ring, [ringing ? 0x01 : 0x00])
+    }
+
+    /// Writes one side's five rows back into the whole ten-row table, because the device takes the table
+    /// whole: the other side's rows are read and sent back untouched.
+    func applyGestures(side: UInt8) async {
+        let id = side == 1 ? leftProfileID : rightProfileID
+        guard isLive, let profile = profiles.first(where: { $0.id == id }) else { return }
+        guard let reply = await device.request(Read.gestures) else { return }
+        let rows = Replies.gestures(Array(reply.payload.dropFirst()))
+        guard rows.count == 10 else { return }
+        var table: [UInt8] = [UInt8(rows.count)]
+        for row in rows {
+            var function = row.function
+            if row.side == side,
+               let gesture = BudsSnapshot.Gesture(code: row.action),
+               let action = profile.steps.first(where: { $0.gesture == gesture })?.action {
+                function = action.code
+            }
+            table += [row.side, 0x01, row.action, function]
+        }
+        _ = await device.request(Write.gestures, table)
+        try? await Task.sleep(for: .milliseconds(400))
+        await readGestures()
+    }
+}
