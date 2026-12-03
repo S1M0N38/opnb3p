@@ -45,10 +45,10 @@ struct SoundPane: View {
                     .frame(height: rowHeight)
                     .accessibilityLabel("Game mode")
                     .accessibilityIdentifier(AXID.gameMode)
-                Toggle("Auto play/pause", isOn: $model.autoPlayPause)
+                Toggle("Auto play / pause", isOn: $model.autoPlayPause)
                     .toggleStyle(.switch)
                     .frame(height: lastRowHeight)
-                    .accessibilityLabel("Auto play/pause")
+                    .accessibilityLabel("Auto play / pause")
                     .accessibilityIdentifier(AXID.autoPlayPause)
             } header: {
                 Text("Listening")
