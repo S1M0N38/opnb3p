@@ -34,6 +34,10 @@ enum AXID {
     static let bassWaveLevel = "sound.basswave.level"
     static let eqPreset = "sound.eq-preset"
 
+    static func eqBand(_ index: Int) -> String {
+        "sound.eq.band.\(index)"
+    }
+
     // Gestures
     static let addProfile = "gestures.add-profile"
 

@@ -62,8 +62,28 @@ struct SoundSection: View {
             .accessibilityIdentifier(AXID.eqPreset)
 
             if model.eqPreset == .custom {
-                EQCurveEditor(gains: $model.gains)
-                    .padding(.vertical, 12)
+                EQCurve(gains: model.gains)
+
+                ForEach(Array(BudsModel.bands.enumerated()), id: \.offset) { index, band in
+                    LabeledContent(band) {
+                        HStack(spacing: 8) {
+                            Slider(
+                                value: Binding(
+                                    get: { Double(model.gains[index]) },
+                                    set: { model.gains[index] = Int($0.rounded()) }
+                                ),
+                                in: -10...10
+                            )
+                            .accessibilityLabel("\(band) gain")
+                            .accessibilityIdentifier(AXID.eqBand(index))
+
+                            Text(model.gains[index] > 0 ? "+\(model.gains[index])" : "\(model.gains[index])")
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                                .frame(width: 28, alignment: .trailing)
+                        }
+                    }
+                }
             }
         } header: {
             Text("Equaliser")
