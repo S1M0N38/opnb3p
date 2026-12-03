@@ -16,11 +16,19 @@ struct LinkBanner: View {
                     .accessibilityHidden(true)
                 Text(notice)
                 Spacer(minLength: 0)
+                if model.link == .notFound || model.link == .linkLost {
+                    Button("Try Again") { model.retry() }
+                        .controlSize(.small)
+                        .accessibilityIdentifier(AXID.retry)
+                }
             }
             .font(.callout)
+            .foregroundStyle(.primary)
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
-            .background(.bar)
+            // A solid fill, not a material: the audit fails contrast on translucent text, and a reason
+            // the app is not working has to be the most readable thing on screen.
+            .background(Color(nsColor: .windowBackgroundColor))
             .accessibilityIdentifier(AXID.linkNotice)
         }
     }
@@ -29,7 +37,6 @@ struct LinkBanner: View {
         switch model.link {
         case .connecting: "arrow.triangle.2.circlepath"
         case .notFound: model.snapshot.caseState.lidOpen ? "earbuds" : "moon.zzz"
-        case .busy: "iphone"
         case .bluetoothOff: "bolt.slash"
         case .permissionDenied: "hand.raised"
         case .linkLost: "exclamationmark.triangle"

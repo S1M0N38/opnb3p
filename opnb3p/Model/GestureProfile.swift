@@ -18,8 +18,10 @@ struct GestureProfile: Identifiable, Sendable {
     var name: String
     var steps: [GestureStep]
 
-    /// Five actions in `BudsSnapshot.Gesture.allCases` order.
-    init(name: String, actions: [BudsSnapshot.Action]) {
+    /// Five actions in `BudsSnapshot.Gesture.allCases` order. `id` is kept when a read refreshes the
+    /// rows, so the bud still points at the same profile.
+    init(id: UUID = UUID(), name: String, actions: [BudsSnapshot.Action]) {
+        self.id = id
         self.name = name
         self.steps = zip(BudsSnapshot.Gesture.allCases, actions).map {
             GestureStep(gesture: $0, action: $1)

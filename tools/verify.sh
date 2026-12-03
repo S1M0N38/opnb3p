@@ -64,7 +64,7 @@ ids=$(grep -oE '^ +static let [a-zA-Z]+ = "[^"]+"' opnb3p/Accessibility/AXID.swi
       | sed -E 's/.*= "([^"]+)"/\1/' | sort -u)
 # These exist only in some states: the add row hides when both links are taken,
 # the banner hides while the link is live. A state catalog test covers them later.
-conditional="connection.add-device link.notice"
+conditional="connection.add-device link.notice link.retry"
 ids="$ids
 overview.profile.left
 overview.profile.right

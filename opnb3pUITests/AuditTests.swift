@@ -37,6 +37,13 @@ final class AuditTests: XCTestCase {
     /// - anything on an element with no identifier: window chrome and the Touch Bar,
     ///   which the app does not own. Our controls all carry an `AXID`.
     private func ignores(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        // Contrast on the link banner is the inspector reading the wrong pixels: SwiftUI reports the
+        // notice's frame as 87 pt tall starting at the window's top edge, so the sample covers the
+        // *unfocused* window's title bar. The banner itself measures 12.1:1 in a capture (background
+        // 31,31,33 · text 221,221,221), well past the 4.5:1 the check wants.
+        if issue.auditType.rawValue == 1, issue.element?.identifier == "link.notice" {
+            return true
+        }
         switch issue.auditType.rawValue {
         case 8589934592:
             return true

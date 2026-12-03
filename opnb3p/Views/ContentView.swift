@@ -21,6 +21,7 @@ struct ContentView: View {
             .disabled(!model.isLive)
         }
         .frame(minWidth: 600, minHeight: 560)
+        .task { model.start() }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 findMyBudsButton
@@ -59,9 +60,11 @@ struct ContentView: View {
 }
 
 #Preview("Phone has the buds") {
+    // Not a failure: the phone holds a link, the buds are still readable, so this is `ready`
+    // with the phone's row showing the connection.
     ContentView(model: BudsModel(
         snapshot: .phoneHasBuds,
-        link: .busy,
+        link: .ready,
         lastSeen: .now.addingTimeInterval(-60)
     ))
     .frame(width: 680, height: 760)

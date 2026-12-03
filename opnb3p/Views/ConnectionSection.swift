@@ -62,24 +62,19 @@ struct ConnectionSection: View {
                 actions(host, index: index)
             }
         } label: {
-            Label {
-                HStack(spacing: 6) {
-                    Text(host.name)
-                    if host.thisDevice {
-                        Text("This Mac")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    if host.playing {
-                        Image(systemName: "speaker.wave.2.fill")
-                            .font(.caption2)
-                            .foregroundStyle(.tint)
-                            .accessibilityLabel("Playing")
-                    }
+            HStack(spacing: 6) {
+                Text(host.name)
+                if host.thisDevice {
+                    Text("This Mac")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-            } icon: {
-                Image(systemName: host.symbol)
-                    .foregroundStyle(.secondary)
+                if host.playing {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .font(.caption2)
+                        .foregroundStyle(.tint)
+                        .accessibilityLabel("Playing")
+                }
             }
         }
     }

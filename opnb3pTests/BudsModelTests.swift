@@ -29,26 +29,33 @@ struct BudsModelTests {
         #expect(model.hosts.contains { $0.id == host.id } == false)
     }
 
-    @Test func noiseKeepsTheModeAndLevelSplit() {
-        let model = connected()
-        model.noise = .low
-        #expect(model.noiseMode == .cancellation)
-        #expect(model.noiseLevel == .low)
-        model.noise = .off
-        #expect(model.noiseMode == .off)
-        model.noise = .transparency
-        #expect(model.noiseMode == .transparency)
+    @Test func everyNoiseMaskIsDistinctAndDetectable() {
+        let masks = BudsSnapshot.Noise.allCases.map(\.mask)
+        #expect(Set(masks).count == masks.count)
+        for noise in BudsSnapshot.Noise.allCases {
+            #expect(BudsSnapshot.Noise(mask: noise.mask) == noise)
+        }
+        #expect(BudsSnapshot.Noise(mask: 0x02) == nil, "02 is acked and ignored by the firmware")
     }
 
-    @Test(arguments: BudsModel.Noise.allCases)
-    func everyNoiseStateRoundTrips(_ noise: BudsModel.Noise) {
+    /// Auto is announced in a push and reported as the level it chose, so both must be kept.
+    @Test func autoKeepsItsOwnModeApartFromTheEffectiveLevel() {
+        let model = connected()
+        model.noise = .auto
+        model.effectiveNoise = .low
+        #expect(model.noise == .auto)
+        #expect(model.effectiveNoise == .low)
+    }
+
+    @Test(arguments: BudsSnapshot.Noise.allCases)
+    func everyNoiseStateRoundTrips(_ noise: BudsSnapshot.Noise) {
         let model = connected()
         model.noise = noise
         #expect(model.noise == noise)
     }
 
     @Test func theSnapshotSeedsTheNoiseItMeasured() {
-        #expect(connected().noise == .deep)
+        #expect(connected().noise == .high)
     }
 
     // MARK: Link and notice
@@ -75,8 +82,7 @@ struct BudsModelTests {
     }
 
     @Test(arguments: [
-        (BudsModel.Link.busy, "Phone has the buds"),
-        (.bluetoothOff, "Bluetooth is off"),
+        (BudsModel.Link.bluetoothOff, "Bluetooth is off"),
         (.permissionDenied, "Bluetooth permission needed"),
         (.linkLost, "Connection lost"),
         (.idle, "Not connected"),
@@ -87,7 +93,7 @@ struct BudsModelTests {
     }
 
     @Test func everyStateButReadyLeavesNothingToWriteTo() {
-        for link in [BudsModel.Link.idle, .connecting, .notFound, .busy, .bluetoothOff, .permissionDenied, .linkLost] {
+        for link in [BudsModel.Link.idle, .connecting, .notFound, .linkLost, .bluetoothOff, .permissionDenied, .linkLost] {
             #expect(BudsModel(snapshot: .connected, link: link).isLive == false)
         }
     }

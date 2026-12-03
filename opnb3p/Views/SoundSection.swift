@@ -11,12 +11,20 @@ struct SoundSection: View {
     var body: some View {
         Section {
             Picker("Noise control", selection: $model.noise) {
-                ForEach(BudsModel.Noise.allCases) { noise in
+                ForEach(BudsSnapshot.Noise.allCases) { noise in
                     Text(noise.rawValue).tag(noise)
                 }
             }
             .accessibilityLabel("Noise control")
             .accessibilityIdentifier(AXID.noiseControl)
+
+            // Auto is stored as one mode and reported as the level it picks, so say which level
+            // is in force instead of inventing names the firmware does not use.
+            if model.noise == .auto {
+                LabeledContent("Auto is applying") {
+                    Text(model.effectiveNoise.rawValue)
+                }
+            }
 
             Toggle("Game mode", isOn: $model.gameMode)
                 .toggleStyle(.switch)

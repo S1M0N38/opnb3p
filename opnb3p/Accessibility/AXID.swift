@@ -15,6 +15,8 @@ enum AXID {
     static let findMyBuds = "toolbar.find-my-buds"
 
     // Link
+    /// Not the same thing twice: the link notices which need a decision.
+    static let retry = "link.retry"
     static let linkNotice = "link.notice"
 
     // Overview
