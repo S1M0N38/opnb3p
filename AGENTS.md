@@ -66,7 +66,9 @@ opnb3pUITests/             the accessibility audit, the identifier sweep, the ca
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
 tools/axctl.swift          accessibility driver: read the running app, press its controls
-tools/verify.sh            the gate: budget, build, identifiers, tests, capture
+tools/probe.swift          the BLE probe: scan, connect, send, read, watch (the wire, no UI)
+tools/verify.sh            the gate: lines, build, identifiers, tests, capture
+docs/wire.md               measured protocol facts for this unit
 ```
 
 `project.pbxproj` uses `PBXFileSystemSynchronizedRootGroup`: files added under `opnb3p/` are
@@ -138,9 +140,15 @@ service  0000079A-D102-11E1-9B23-00025B00A5A5
   notify 0200079A-D102-11E1-9B23-00025B00A5A5   (subscribe first, replies and pushes arrive here)
 ```
 
-Two facts that shape any connection code: the phone's HeyMelody app holds the vendor channel
-when it is near, and a shut lid means the buds' radio is off — not a failed connection. Both are
-normal states to show, not errors to retry.
+Three facts that shape any connection code, each measured (see `docs/wire.md`): the advertisement
+carries **no service UUID**, so a service-filtered scan finds nothing; **two hosts hold the vendor
+channel at once**, so a phone running HeyMelody is not a blocker and there is no `busy` state; and a
+shut lid makes the buds push `case = 00` and then disconnect on their own — normal, not an error to
+retry.
+
+`docs/wire.md` is the authority for commands, masks and push shapes. When the code and that file
+disagree, the file was measured and the code is wrong; when the wire and that file disagree, re-measure
+with `make probe` and correct the file.
 
 ## App icon
 

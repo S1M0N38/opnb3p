@@ -12,10 +12,11 @@ ICTOOL ?= /Applications/Icon Composer.app/Contents/Executables/ictool
 # Compiled once into .build, then instant: the UI driver the agent (and you) use to
 # read the running app and press its controls.
 AXCTL  := $(DD)/axctl
+PROBE  := $(DD)/probe
 SHOTS  := $(DD)/shots
 
 .DEFAULT_GOAL := help
-.PHONY: help build release run test verify analyze clean open logs icon ax ui shot check sheet
+.PHONY: help build release run test verify analyze clean open logs icon ax ui shot check sheet probe
 
 help:  ## list targets
 	@echo "opnb3p — make <target>"
@@ -58,6 +59,13 @@ logs:  ## stream the running app's unified log (Ctrl-C to stop)
 $(AXCTL): tools/axctl.swift
 	@mkdir -p $(DD)
 	@swiftc -O -o $(AXCTL) tools/axctl.swift
+
+$(PROBE): tools/probe.swift
+	@mkdir -p $(DD)
+	@swiftc -O -o $(PROBE) tools/probe.swift
+
+probe: $(PROBE)  ## build the BLE probe: scan | connect | send | read | watch
+	@echo "$(PROBE) — scan [sec] | connect [sec] | send <cmd> [payload] | read | watch [sec]"
 
 ax: $(AXCTL)  ## build the accessibility driver
 	@echo "$(AXCTL) — tree | find | press | click | set | focus | read | wait | shot"
