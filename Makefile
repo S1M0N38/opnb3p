@@ -38,7 +38,7 @@ test:  ## run both lanes: model tests, then the audit and capture UI tests
 	@$(XC) -configuration Debug -quiet test -resultBundlePath $(DD)/Test.xcresult
 	@echo "results: $(DD)/Test.xcresult"
 
-verify:  ## the gate: budget, build, identifiers, tests, capture
+verify:  ## the gate: lines, build, identifiers, tests, capture
 	@tools/verify.sh
 
 analyze:  ## static analyzer

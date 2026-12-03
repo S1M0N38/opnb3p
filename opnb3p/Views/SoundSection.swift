@@ -34,24 +34,12 @@ struct SoundSection: View {
                 .toggleStyle(.switch)
                 .accessibilityIdentifier(AXID.bassWave)
 
-            LabeledContent("Level") {
-                HStack(spacing: 8) {
-                    Slider(
-                        value: Binding(
-                            get: { Double(model.bass) },
-                            set: { model.bass = Int($0.rounded()) }
-                        ),
-                        in: -10...10
-                    )
-                    .accessibilityLabel("BassWave level")
-                    .accessibilityIdentifier(AXID.bassWaveLevel)
-
-                    Text(model.bass > 0 ? "+\(model.bass)" : "\(model.bass)")
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .frame(width: 28, alignment: .trailing)
-                }
-            }
+            GainRow(
+                label: "Level",
+                value: $model.bass,
+                spoken: "BassWave level",
+                identifier: AXID.bassWaveLevel
+            )
             .disabled(!model.bassOn)
 
             Picker("Preset", selection: $model.eqPreset) {
@@ -65,28 +53,45 @@ struct SoundSection: View {
                 EQCurve(gains: model.gains)
 
                 ForEach(Array(BudsModel.bands.enumerated()), id: \.offset) { index, band in
-                    LabeledContent(band) {
-                        HStack(spacing: 8) {
-                            Slider(
-                                value: Binding(
-                                    get: { Double(model.gains[index]) },
-                                    set: { model.gains[index] = Int($0.rounded()) }
-                                ),
-                                in: -10...10
-                            )
-                            .accessibilityLabel(String(localized: "\(band) gain"))
-                            .accessibilityIdentifier(AXID.eqBand(index))
-
-                            Text(model.gains[index] > 0 ? "+\(model.gains[index])" : "\(model.gains[index])")
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                                .frame(width: 28, alignment: .trailing)
-                        }
-                    }
+                    GainRow(
+                        label: LocalizedStringKey(band),
+                        value: $model.gains[index],
+                        spoken: String(localized: "\(band) gain"),
+                        identifier: AXID.eqBand(index)
+                    )
                 }
             }
         } header: {
             Text("Equaliser")
+        }
+    }
+
+    /// BassWave's level and the six EQ bands are one control with one readout.
+    private struct GainRow: View {
+        let label: LocalizedStringKey
+        @Binding var value: Int
+        let spoken: String
+        let identifier: String
+
+        var body: some View {
+            LabeledContent(label) {
+                HStack(spacing: 8) {
+                    Slider(
+                        value: Binding(
+                            get: { Double(value) },
+                            set: { value = Int($0.rounded()) }
+                        ),
+                        in: -10...10
+                    )
+                    .accessibilityLabel(spoken)
+                    .accessibilityIdentifier(identifier)
+
+                    Text(value > 0 ? "+\(value)" : "\(value)")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, alignment: .trailing)
+                }
+            }
         }
     }
 }

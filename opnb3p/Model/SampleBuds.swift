@@ -6,15 +6,6 @@ import Foundation
 /// `0x064414`, fw `155.155.100`, including the connection states that are normal
 /// rather than failures.
 extension BudsSnapshot {
-    /// Factory action for each gesture. Both buds ship the same table.
-    static let factoryAction: [Gesture: Action] = [
-        .single: .none,
-        .double: .next,
-        .triple: .previous,
-        .hold: .noise,
-        .longHold: .none,
-    ]
-
     /// Factory on both buds: what a new profile starts from.
     static let factoryActions: [Action] = [.none, .next, .previous, .noise, .none]
 

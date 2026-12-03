@@ -15,8 +15,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 APP=(opnb3p/Model/*.swift opnb3p/Views/*.swift opnb3p/opnb3pApp.swift opnb3p/Accessibility/*.swift)
-APP_BUDGET=1200
-FILE_BUDGET=150
+# A smoke alarm, not a target: the point is to catch sprawl, never to hit a number.
+# Prefer the simple, idiomatic version even when it is a few lines longer.
+TOTAL_CEILING=1500
+FILE_CEILING=200
 fail=0
 
 say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
@@ -28,12 +30,13 @@ total=0
 for f in "${APP[@]}"; do
     n=$(wc -l < "$f" | tr -d ' ')
     total=$((total + n))
-    [ "$n" -le "$FILE_BUDGET" ] || bad "$f: $n > $FILE_BUDGET"
+    [ "$n" -le "$FILE_CEILING" ] || bad "$f: $n > $FILE_CEILING, split it"
 done
-if [ "$total" -le "$APP_BUDGET" ]; then
-    ok "app $total / $APP_BUDGET"
+largest=$(wc -l "${APP[@]}" | sort -rn | sed -n 2p | awk '{print $2" ("$1")"}')
+if [ "$total" -le "$TOTAL_CEILING" ]; then
+    ok "app $total lines, largest $(basename "$largest")"
 else
-    bad "app $total > $APP_BUDGET"
+    bad "app $total > $TOTAL_CEILING — this is the old mess again"
 fi
 
 say "build"

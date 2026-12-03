@@ -45,18 +45,20 @@ opnb3p/
   opnb3pApp.swift          @main App, scenes, commands
   opnb3p.entitlements      sandbox + bluetooth
   Assets.xcassets/         asset catalog (the icon is not here; it is AppIcon.icon)
+  Model/BudsModel.swift      @Observable editable state; the seam CoreBluetooth will feed
+  Model/BudsLink.swift       link states, and the line the banner shows for each
+  Model/BudsNoise.swift      noise in the wire's shape and in the person's
   Model/BudsSnapshot.swift   one measured device read (values from fw155, not guesses)
   Model/GestureProfile.swift a named set of five gestures for one bud
-  Model/BudsModel.swift      @Observable editable state; the seam CoreBluetooth will feed
   Model/SampleBuds.swift     measured sample snapshots for previews and the app today
   Views/ContentView.swift    the app's single window: one Form, three sections
   Views/OverviewSection.swift  case, buds, battery rails, per-bud profile, dual connection
-  Views/SoundSection.swift   noise control, listening, EQ, BassWave
-  Views/ConnectionSection.swift dual connection switch, linked hosts, add flow
-  Views/PairDeviceSheet.swift   the case-button pairing steps
+  Views/ConnectionSection.swift dual connection switch, paired hosts, add flow
+  Views/SoundSection.swift   noise control, listening, BassWave, presets
+  Views/EQCurve.swift        the custom curve, drawn from the six band values
   Views/GesturesSection.swift  the profile library
-  Model/BudsLink.swift       the link states and the line the banner shows
-  Model/BudsNoise.swift      noise in the shape the wire uses and the shape a person picks
+  Views/LinkBanner.swift     the status line above the sections
+  Views/PairDeviceSheet.swift   the case-button pairing steps
   Localizable.xcstrings      String Catalog; empty until someone translates
   Accessibility/AXID.swift   stable identifier for every control an agent or test drives
 opnb3pTests/               the model's rules, Swift Testing; no UI
@@ -218,9 +220,11 @@ Settled 2026-10-27; revisit only with a reason.
   attached is where a surprise is visible; headless is for build/test sweeps.
 - **Tests arrive with the first model type.** `opnb3pTests` holds the model's rules and
   `opnb3pUITests` the audit; neither is ceremony, both run under `make test`.
-- **`make verify` is the definition of done, and it enforces a budget.** 1,200 app lines in total
-  and 150 per file, lowered when the app shrinks; a budget nothing checks is a wish. Outside the
-  budget: fixtures and tests, which are data and proof rather than surface.
+- **`make verify` is the definition of done; line counts are a smoke alarm, not a target.** It
+  prints the total and the largest file and fails only above 1,500 lines or 200 in one file — the
+  point is to catch sprawl, not to hit a number. When two shapes tie, take the simpler, more
+  idiomatic one even if it is a few lines longer, and delete the abstraction that only existed to
+  save characters.
 - **Strings are localizable now, translated never (yet).** `Text("literal")` and
   `String(localized:)` are already keys; `Localizable.xcstrings` is the destination. `xcodebuild`
   does not extract into the catalog — Xcode does on ⌘B — so the file stays empty until someone
