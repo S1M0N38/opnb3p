@@ -56,6 +56,8 @@ opnb3p/
   Views/PairDeviceSheet.swift   the case-button pairing steps
   Views/GesturesSection.swift  the profile library
   Accessibility/AXID.swift   stable identifier for every control an agent or test drives
+opnb3pTests/               the model's rules, Swift Testing; no UI
+opnb3pUITests/             the accessibility audit, the identifier sweep, the capture lane
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
 styleguide/                agreed symbols and rules; `make mock` redraws the reference renders
@@ -68,7 +70,9 @@ compiled without editing the project. Do not hand-add `PBXBuildFile` entries.
 ## Build, run, test
 
 `make` is the terminal loop; run it with no arguments to list the targets (build, run, test,
-analyze, clean). `make test` explains what is missing until the first test target exists.
+analyze, clean). `make test` runs both lanes: the model's rules under Swift Testing, then the UI
+target's accessibility audit, identifier sweep and window capture. The UI lane activates the app —
+XCUITest cannot be made invisible — so it is its own step, never run while someone is typing.
 
 Use Apple's Xcode MCP (skill `.agents/skills/xcode-mcp/SKILL.md`) for previews and structured
 diagnostics: `BuildProject` returns errors with file and line, `RenderPreview` a snapshot.
@@ -113,9 +117,10 @@ Rules that keep this working:
   `.accessibilityLabel` with the same words made VoiceOver read `"Strength, Strength"`. Labels
   are only for controls that are otherwise unnamed.
 - **No `sleep` when a state can be awaited** — `wait --value` polls instead of guessing.
-- Accessibility Inspector: `performAccessibilityAudit()` in an XCUITest target (macOS 14+) runs
-  the same checks in CI. The test target does not exist yet; until it does, `make ui` plus a
-  read of the labels is the audit.
+- Accessibility Inspector: `performAccessibilityAudit()` in `opnb3pUITests` runs the same checks in
+  CI. Its handler ignores only what `AuditTests.ignores` names, with the reason. It has already
+  caught a real one: a `Toggle` nested inside an `HStack` is found by identifier but has no
+  accessibility action, so VoiceOver cannot flip it. Make the control the row.
 
 ## Device link
 
@@ -202,7 +207,8 @@ Settled 2026-10-27; revisit only with a reason.
   generation only pays off with many targets or deterministic CI.
 - **Attached Xcode bridge by default, headless for batch runs.** Approval lives in Xcode, so
   attached is where a surprise is visible; headless is for build/test sweeps.
-- **Tests arrive with the first model type.** An empty test target is ceremony that runs nothing.
+- **Tests arrive with the first model type.** `opnb3pTests` holds the model's rules and
+  `opnb3pUITests` the audit; neither is ceremony, both run under `make test`.
 - **The Round 2 shell is the app; the design gallery is gone.** Rounds 1 and 2 were scaffolding:
   R2 was promoted file-per-type into `Model/` and `Views/`, and the gallery, the losing shells and
   the fixture-only `Design/` folder were deleted. Re-adding a variant gallery means re-adding a

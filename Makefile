@@ -33,10 +33,8 @@ release:  ## Release build
 run: build  ## build, then launch the app
 	@open "$(DD)/Build/Products/Debug/opnb3p.app"
 
-test:  ## run the test suite (nothing to run until a test target exists)
-	@xcodebuild -list -project $(PROJECT) | grep -q $(TESTS) || { \
-		echo "No $(TESTS) target yet: File → New → Target → Unit Testing Bundle,"; \
-		echo "then Product → Scheme → Edit Scheme → Test."; exit 1; }
+test:  ## run both lanes: model tests, then the audit and capture UI tests
+	@rm -rf $(DD)/Test.xcresult
 	@$(XC) -configuration Debug -quiet test -resultBundlePath $(DD)/Test.xcresult
 	@echo "results: $(DD)/Test.xcresult"
 

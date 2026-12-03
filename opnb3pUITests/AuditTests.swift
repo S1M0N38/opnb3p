@@ -1,0 +1,80 @@
+import XCTest
+
+/// The audit lane: the real Accessibility Inspector checks, plus the one screenshot
+/// channel that needs no Screen Recording grant.
+///
+/// A UI test cannot be made invisible — it activates the app to drive it — so this
+/// target runs as its own step, never alongside a manual check.
+final class AuditTests: XCTestCase {
+    /// Controls that exist in every state. Anything conditional (the add-device
+    /// button hides once two hosts are linked) belongs to a named state, and gets
+    /// its own test when the state catalog exists.
+    private let alwaysPresent = [
+        "toolbar.find-my-buds",
+        "overview.profile.left",
+        "overview.profile.right",
+        "connection.dual",
+        "sound.noise-control",
+        "sound.game-mode",
+        "sound.auto-play-pause",
+        "sound.basswave",
+        "sound.basswave.level",
+        "sound.eq-preset",
+        "gestures.add-profile",
+    ]
+
+    /// What the gate lets through, stated so a regression cannot hide behind it:
+    /// - `8589934592` parent/child mismatch, always reported with no element:
+    ///   SwiftUI's Form row hierarchy does not satisfy the inspector's tree rules.
+    /// - `4294967296` action is missing, on pop-up and menu buttons only: both open
+    ///   on `AXPress` (checked with `axctl`), so the inspector wants an action the
+    ///   control does not need to expose. A toggle used to be in that set, and it
+    ///   was a real bug: it could not be flipped from VoiceOver at all.
+    /// - anything on an element with no identifier: window chrome and the Touch Bar,
+    ///   which the app does not own. Our controls all carry an `AXID`.
+    private func ignores(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        switch issue.auditType.rawValue {
+        case 8589934592:
+            return true
+        case 4294967296:
+            let type = issue.element?.elementType
+            return type == .popUpButton || type == .menuButton
+        default:
+            return issue.element?.identifier.isEmpty ?? false
+        }
+    }
+
+    @MainActor
+    func testAccessibilityAudit() throws {
+        let app = XCUIApplication()
+        app.launch()
+        try app.performAccessibilityAudit { issue in
+            print("AUDIT \(issue.auditType.rawValue) :: \(issue.element?.debugDescription ?? "(no element)") :: \(issue.compactDescription)")
+            return self.ignores(issue)
+        }
+    }
+
+    @MainActor
+    func testEveryControlKeepsItsIdentifier() {
+        let app = XCUIApplication()
+        app.launch()
+        for identifier in alwaysPresent {
+            XCTAssertTrue(
+                app.descendants(matching: .any)[identifier].waitForExistence(timeout: 5),
+                "no control answers to \(identifier)"
+            )
+        }
+    }
+
+    @MainActor
+    func testWindowCapturesWithoutScreenRecording() {
+        let app = XCUIApplication()
+        app.launch()
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 5))
+        let attachment = XCTAttachment(screenshot: window.screenshot())
+        attachment.name = "window"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
