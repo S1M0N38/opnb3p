@@ -6,6 +6,9 @@ import Foundation
 /// is the fw155 handler table: bytes 0x01 through 0x11 plus none. Bytes at 0x12
 /// and up store on the device but never dispatch, so they are deliberately absent.
 struct BudsSnapshot: Sendable {
+    /// The one model this app is for. Every value here was measured on it.
+    static let product = "0x064414"
+
     enum Placement: String, Sendable {
         case inCase = "In case", outOfCase = "Out of case", inEar = "In ear"
     }
@@ -59,15 +62,6 @@ struct BudsSnapshot: Sendable {
         var pluggedIn: Bool
     }
 
-    struct GestureRow: Identifiable, Sendable {
-        var id: String { "\(side.rawValue).\(gesture.rawValue)" }
-        var side: Side
-        var gesture: Gesture
-        var action: Action
-        var factoryAction: Action
-        var isChanged: Bool { action != factoryAction }
-    }
-
     struct Host: Identifiable, Sendable {
         var id: String { mac }
         var name: String
@@ -87,9 +81,6 @@ struct BudsSnapshot: Sendable {
     var bass: Int
     var multipoint: Bool
     var gameMode: Bool
-    var wearDetection: Bool
     var autoPlayPause: Bool
     var hosts: [Host]
-    var rows: [GestureRow]
-    var profile: String
 }

@@ -15,7 +15,7 @@ AXCTL  := $(DD)/axctl
 SHOTS  := $(DD)/shots
 
 .DEFAULT_GOAL := help
-.PHONY: help build release run test analyze clean open logs mock icon ax ui shot check sheet
+.PHONY: help build release run test verify analyze clean open logs icon ax ui shot check sheet
 
 help:  ## list targets
 	@echo "opnb3p — make <target>"
@@ -38,6 +38,9 @@ test:  ## run both lanes: model tests, then the audit and capture UI tests
 	@$(XC) -configuration Debug -quiet test -resultBundlePath $(DD)/Test.xcresult
 	@echo "results: $(DD)/Test.xcresult"
 
+verify:  ## the gate: budget, build, identifiers, tests, capture
+	@tools/verify.sh
+
 analyze:  ## static analyzer
 	@$(XC) -configuration Debug -quiet analyze
 	@echo "analyzer: clean"
@@ -51,9 +54,6 @@ open:  ## open the project in Xcode
 
 logs:  ## stream the running app's unified log (Ctrl-C to stop)
 	@log stream --process opnb3p --level debug --style compact
-
-mock:  ## re-render styleguide/symbols.json to mock-light/dark.png
-	@swift styleguide/render.swift
 
 $(AXCTL): tools/axctl.swift
 	@mkdir -p $(DD)

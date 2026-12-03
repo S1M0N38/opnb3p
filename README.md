@@ -34,7 +34,6 @@ Or open `opnb3p.xcodeproj` in Xcode and press ⌘R.
 ```
 opnb3p.xcodeproj/     Xcode project (synchronized folder group)
 Makefile              the build/run/test loop
-styleguide/           agreed SF Symbols, rules, mock renders
 opnb3p/               app sources, AppIcon.icon, asset catalog, entitlements
 .pi/mcp.json          project-scoped MCP: Apple Xcode tools via xcrun mcpbridge
 .agents/skills/       xcode-mcp (the only project-local skill)

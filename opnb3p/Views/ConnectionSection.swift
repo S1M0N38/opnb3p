@@ -57,7 +57,7 @@ struct ConnectionSection: View {
     private func hostRow(_ host: BudsSnapshot.Host, index: Int) -> some View {
         LabeledContent {
             HStack(spacing: 10) {
-                Text(host.isConnected ? "Connected" : "Not connected")
+                Text(host.isConnected ? String(localized: "Connected") : String(localized: "Not connected"))
                     .foregroundStyle(.secondary)
                 actions(host, index: index)
             }

@@ -47,11 +47,13 @@ struct OverviewSection: View {
 
     private var caseState: String {
         let lid = buds.caseState.lidOpen ? "Lid open" : "Lid shut"
-        return buds.caseState.pluggedIn ? "\(lid) · Docked" : "\(lid) · Not docked"
+        return buds.caseState.pluggedIn
+            ? String(localized: "\(lid) · Docked")
+            : String(localized: "\(lid) · Not docked")
     }
 
     private func budState(_ bud: BudsSnapshot.Bud) -> String {
-        bud.charging ? "\(bud.placement.rawValue) · Charging" : bud.placement.rawValue
+        bud.charging ? String(localized: "\(bud.placement.rawValue) · Charging") : bud.placement.rawValue
     }
 
     /// `LabeledContent` puts the title leading and the controls trailing, and the
@@ -105,7 +107,7 @@ struct OverviewSection: View {
                 .font(.callout.weight(.medium))
                 .monospacedDigit()
                 .frame(width: 40, alignment: .trailing)
-                .accessibilityLabel("Battery \(level) percent")
+                .accessibilityLabel(String(localized: "Battery \(level) percent"))
         }
     }
 }

@@ -55,13 +55,16 @@ opnb3p/
   Views/ConnectionSection.swift dual connection switch, linked hosts, add flow
   Views/PairDeviceSheet.swift   the case-button pairing steps
   Views/GesturesSection.swift  the profile library
+  Model/BudsLink.swift       the link states and the line the banner shows
+  Model/BudsNoise.swift      noise in the shape the wire uses and the shape a person picks
+  Localizable.xcstrings      String Catalog; empty until someone translates
   Accessibility/AXID.swift   stable identifier for every control an agent or test drives
 opnb3pTests/               the model's rules, Swift Testing; no UI
 opnb3pUITests/             the accessibility audit, the identifier sweep, the capture lane
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
-styleguide/                agreed symbols and rules; `make mock` redraws the reference renders
 tools/axctl.swift          accessibility driver: read the running app, press its controls
+tools/verify.sh            the gate: budget, build, identifiers, tests, capture
 ```
 
 `project.pbxproj` uses `PBXFileSystemSynchronizedRootGroup`: files added under `opnb3p/` are
@@ -70,8 +73,9 @@ compiled without editing the project. Do not hand-add `PBXBuildFile` entries.
 ## Build, run, test
 
 `make` is the terminal loop; run it with no arguments to list the targets (build, run, test,
-analyze, clean). `make test` runs both lanes: the model's rules under Swift Testing, then the UI
-target's accessibility audit, identifier sweep and window capture. The UI lane activates the app —
+verify, analyze, clean). `make verify` is the gate and the only command that means "done": line
+budget, a warning-free build, every `AXID` resolving in the running app, both test lanes, and a
+window capture. `make test` alone is just the two test lanes. The UI lane activates the app —
 XCUITest cannot be made invisible — so it is its own step, never run while someone is typing.
 
 Use Apple's Xcode MCP (skill `.agents/skills/xcode-mcp/SKILL.md`) for previews and structured
@@ -161,8 +165,12 @@ Rules that bite:
   costs one of the four.
 - Layers are transparent (the background is the document `fill`), no SF Symbols, no Apple product
   shapes, and default, dark, clear and tinted get reviewed before the icon counts as done.
-  Monochrome brightness is derived from the layer colors, so a colored icon goes grey there unless
-  the mono fills are set — currently they are not, and clear light is the weakest rendition.
+  Monochrome brightness is derived from the layer colors, so a colored icon goes grey there. The
+  mono fills are still unset: hand-editing `fill-specializations` on a layer is **silently
+  ignored** — `actool` accepts the shape and `ictool` renders identical pixels, measured under
+  `light`, `dark` and `monochrome`, as an object and as a bare string. Only the Icon Composer UI
+  writes whatever form works, so this needs a human with the app open. Clear light stays the
+  weakest rendition until then.
 - **The field is measured, not invented.** Default is Apple's own icon paper, `#FFFFFF → #ECECEC`
   (sampled from Safari's `AppIconUpdated.icns` on this machine, identical in Reminders, Photos and
   Preview); dark is neutral `#0C0C0E → #1D1D21`. Both live in `fill-specializations`. The pale body
@@ -183,8 +191,9 @@ Rules that bite:
 - Accessibility is part of done: labels for icon-only controls, Dynamic Type, keyboard access.
   Every control an agent or test drives also carries `.accessibilityIdentifier(AXID.…)`; a label
   says what it does, an identifier says where it is.
-- Symbols and their pairing follow `styleguide/README.md`; a new glyph is added to
-  `styleguide/symbols.json` (then `make mock`), not invented inline.
+- **Symbols pair with a word.** A glyph alone must survive the "recognizable without a
+  legend" test, or it gets a `Text` beside it. The design-round `styleguide/` that held
+  the agreed set is gone; the rule is what survived it, and the glyphs live in the views.
 - User-visible text is localizable; use `String(localized:)` once text grows past the skeleton.
 - No third-party dependencies without asking first; prefer Apple frameworks.
 - Keep the app sandboxed. New capability = new entitlement in `opnb3p.entitlements`, documented here.
@@ -209,6 +218,15 @@ Settled 2026-10-27; revisit only with a reason.
   attached is where a surprise is visible; headless is for build/test sweeps.
 - **Tests arrive with the first model type.** `opnb3pTests` holds the model's rules and
   `opnb3pUITests` the audit; neither is ceremony, both run under `make test`.
+- **`make verify` is the definition of done, and it enforces a budget.** 1,200 app lines in total
+  and 150 per file, lowered when the app shrinks; a budget nothing checks is a wish. Outside the
+  budget: fixtures and tests, which are data and proof rather than surface.
+- **Strings are localizable now, translated never (yet).** `Text("literal")` and
+  `String(localized:)` are already keys; `Localizable.xcstrings` is the destination. `xcodebuild`
+  does not extract into the catalog — Xcode does on ⌘B — so the file stays empty until someone
+  opens the project.
+- **`styleguide/` is deleted, its one rule is not.** A glyph either reads without a legend or gets
+  a word beside it. The symbols themselves live where they are used.
 - **The Round 2 shell is the app; the design gallery is gone.** Rounds 1 and 2 were scaffolding:
   R2 was promoted file-per-type into `Model/` and `Views/`, and the gallery, the losing shells and
   the fixture-only `Design/` folder were deleted. Re-adding a variant gallery means re-adding a

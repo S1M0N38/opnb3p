@@ -37,9 +37,9 @@ struct ContentView: View {
             Image(systemName: model.ringing ? "bell.slash" : "bell")
                 .foregroundStyle(model.ringing ? Color.red : Color.primary)
         }
-        .help(model.ringing ? "Stop ringing" : "Find my buds")
+        .help(model.ringing ? String(localized: "Stop ringing") : String(localized: "Find my buds"))
         .disabled(!model.isLive)
-        .accessibilityLabel(model.ringing ? "Stop ringing" : "Find my buds")
+        .accessibilityLabel(model.ringing ? String(localized: "Stop ringing") : String(localized: "Find my buds"))
         .accessibilityIdentifier(AXID.findMyBuds)
     }
 }

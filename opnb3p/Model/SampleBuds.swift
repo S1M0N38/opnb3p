@@ -15,22 +15,6 @@ extension BudsSnapshot {
         .longHold: .none,
     ]
 
-    /// Builds the ten rows in `Gesture.allCases` order, left group first.
-    static func makeRows(left: [Action], right: [Action]) -> [GestureRow] {
-        var rows: [GestureRow] = []
-        for (index, gesture) in Gesture.allCases.enumerated() {
-            rows.append(.init(side: .left, gesture: gesture, action: left[index], factoryAction: factoryAction[gesture] ?? .none))
-            rows.append(.init(side: .right, gesture: gesture, action: right[index], factoryAction: factoryAction[gesture] ?? .none))
-        }
-        return rows
-    }
-
-    /// The measured table: two rows on the right differ from factory.
-    static let factoryRows: [GestureRow] = makeRows(
-        left: [.none, .next, .previous, .noise, .none],
-        right: [.playPause, .next, .previous, .assistant, .none]
-    )
-
     /// Factory on both buds: what a new profile starts from.
     static let factoryActions: [Action] = [.none, .next, .previous, .noise, .none]
 
@@ -40,7 +24,17 @@ extension BudsSnapshot {
         GestureProfile(name: "Default", actions: factoryActions),
     ]
 
-    static let connected = BudsSnapshot(
+    /// This machine's real pairing table: four pairings, two of them linked.
+    private static let hosts: [BudsSnapshot.Host] = [
+        .init(name: "MacBook Air", mac: "A4:83:E7:2B:19:5F", symbol: "laptopcomputer", isConnected: true, thisDevice: true, playing: true),
+        .init(name: "Pixel 8", mac: "3C:52:82:9E:44:B7", symbol: "iphone", isConnected: true, thisDevice: false, playing: false),
+        .init(name: "thinkpad", mac: "F0:2F:74:5A:8E:31", symbol: "desktopcomputer", isConnected: false, thisDevice: false, playing: false),
+        .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
+    ]
+
+    /// Every sample is this reading with a few fields changed, so the differences
+    /// between states are visible instead of buried in four near-identical literals.
+    private static let base = BudsSnapshot(
         firmware: "155.155.100",
         left: .init(placement: .inEar, battery: 90, charging: false),
         right: .init(placement: .outOfCase, battery: 100, charging: false),
@@ -50,78 +44,48 @@ extension BudsSnapshot {
         bass: 2,
         multipoint: true,
         gameMode: false,
-        wearDetection: true,
         autoPlayPause: true,
-        hosts: [
-            .init(name: "MacBook Air", mac: "A4:83:E7:2B:19:5F", symbol: "laptopcomputer", isConnected: true, thisDevice: true, playing: true),
-            .init(name: "Pixel 8", mac: "3C:52:82:9E:44:B7", symbol: "iphone", isConnected: true, thisDevice: false, playing: false),
-            .init(name: "thinkpad", mac: "F0:2F:74:5A:8E:31", symbol: "desktopcomputer", isConnected: false, thisDevice: false, playing: false),
-            .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
-        ],
-        rows: factoryRows,
-        profile: "Default"
+        hosts: hosts,
     )
 
-    static let phoneHasBuds = BudsSnapshot(
-        firmware: "155.155.100",
-        left: .init(placement: .inCase, battery: 90, charging: false),
-        right: .init(placement: .inCase, battery: 100, charging: false),
-        caseState: .init(battery: 80, lidOpen: true, pluggedIn: false),
-        noise: .deep,
-        eq: "Balanced",
-        bass: 2,
-        multipoint: true,
-        gameMode: false,
-        wearDetection: true,
-        autoPlayPause: true,
-        hosts: [
-            .init(name: "MacBook Air", mac: "A4:83:E7:2B:19:5F", symbol: "laptopcomputer", isConnected: false, thisDevice: true, playing: false),
-            .init(name: "Pixel 8", mac: "3C:52:82:9E:44:B7", symbol: "iphone", isConnected: true, thisDevice: false, playing: false),
-            .init(name: "thinkpad", mac: "F0:2F:74:5A:8E:31", symbol: "desktopcomputer", isConnected: false, thisDevice: false, playing: false),
-            .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
-        ],
-        rows: factoryRows,
-        profile: "Default"
-    )
+    private static func variant(_ edit: (inout BudsSnapshot) -> Void) -> BudsSnapshot {
+        var copy = base
+        edit(&copy)
+        return copy
+    }
 
-    static let asleepInCase = BudsSnapshot(
-        firmware: "155.155.100",
-        left: .init(placement: .inCase, battery: 90, charging: true),
-        right: .init(placement: .inCase, battery: 100, charging: false),
-        caseState: .init(battery: 80, lidOpen: false, pluggedIn: false),
-        noise: .deep,
-        eq: "Balanced",
-        bass: 2,
-        multipoint: true,
-        gameMode: false,
-        wearDetection: true,
-        autoPlayPause: true,
-        hosts: [
-            .init(name: "MacBook Air", mac: "A4:83:E7:2B:19:5F", symbol: "laptopcomputer", isConnected: false, thisDevice: true, playing: false),
-            .init(name: "Pixel 8", mac: "3C:52:82:9E:44:B7", symbol: "iphone", isConnected: false, thisDevice: false, playing: false),
-            .init(name: "thinkpad", mac: "F0:2F:74:5A:8E:31", symbol: "desktopcomputer", isConnected: false, thisDevice: false, playing: false),
-            .init(name: "ubuntu", mac: "9C:6B:00:12:7D:F5", symbol: "laptopcomputer", isConnected: false, thisDevice: false, playing: false),
-        ],
-        rows: factoryRows,
-        profile: "Default"
-    )
+    /// Nothing linked: the phone is the only host with a live link.
+    private static let dormanted = hosts.map { host in
+        var copy = host
+        copy.isConnected = false
+        copy.playing = false
+        return copy
+    }
+
+    static let connected = base
+
+    static let phoneHasBuds = variant { snapshot in
+        snapshot.left = .init(placement: .inCase, battery: 90, charging: false)
+        snapshot.right = .init(placement: .inCase, battery: 100, charging: false)
+        snapshot.hosts = dormanted
+    }
+
+    static let asleepInCase = variant { snapshot in
+        snapshot.left = .init(placement: .inCase, battery: 90, charging: true)
+        snapshot.right = .init(placement: .inCase, battery: 100, charging: false)
+        snapshot.caseState = .init(battery: 80, lidOpen: false, pluggedIn: false)
+        snapshot.hosts = dormanted
+    }
 
     /// Permission was refused after the buds had already been read once, so the
     /// numbers are last-known, not unknown. Zeroes here would claim a dead battery.
-    static let bluetoothDenied = BudsSnapshot(
-        firmware: "155.155.100",
-        left: .init(placement: .inCase, battery: 90, charging: false),
-        right: .init(placement: .inCase, battery: 100, charging: false),
-        caseState: .init(battery: 80, lidOpen: true, pluggedIn: false),
-        noise: .off,
-        eq: "Balanced",
-        bass: 0,
-        multipoint: false,
-        gameMode: false,
-        wearDetection: false,
-        autoPlayPause: false,
-        hosts: [],
-        rows: [],
-        profile: "Default"
-    )
+    static let bluetoothDenied = variant { snapshot in
+        snapshot.left = .init(placement: .inCase, battery: 90, charging: false)
+        snapshot.right = .init(placement: .inCase, battery: 100, charging: false)
+        snapshot.noise = .off
+        snapshot.bass = 0
+        snapshot.multipoint = false
+        snapshot.autoPlayPause = false
+        snapshot.hosts = []
+    }
 }

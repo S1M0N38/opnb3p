@@ -74,7 +74,7 @@ struct SoundSection: View {
                                 ),
                                 in: -10...10
                             )
-                            .accessibilityLabel("\(band) gain")
+                            .accessibilityLabel(String(localized: "\(band) gain"))
                             .accessibilityIdentifier(AXID.eqBand(index))
 
                             Text(model.gains[index] > 0 ? "+\(model.gains[index])" : "\(model.gains[index])")
