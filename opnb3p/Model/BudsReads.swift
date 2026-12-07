@@ -63,20 +63,23 @@ extension BudsModel {
 
     /// The stored custom curves and which one is active. Ids and names both come from the device: the
     /// records are the user's own ("desk", "Custom1"), so the app never invents a name for them.
+    /// The stored custom curve and which entry is active. The app offers one custom slot, so the first
+    /// record the device reports is that slot; anything else it holds is left alone and not shown.
     func readEQ() async {
         var records: [EQRecord] = []
         if let reply = await device.request(Read.eqRecords) {
             records = Replies.eqRecords(Array(reply.payload.dropFirst()))
         }
         let active = await device.request(Read.preset).flatMap { Replies.eqId(Array($0.payload.dropFirst())) }
-        linkLog("eq records \(records.count) \(records.map(\.name)) active \(active.map(String.init) ?? "none")")
+        let record = records.first
+        linkLog("eq records \(records.count) active \(active.map(String.init) ?? "none")")
         fill {
-            eqRecords = records
-            eqChoices = EQChoice.builtin + EQChoice.distinguishing(records)
+            customRecord = record
+            eqChoices = EQChoice.builtin + [EQChoice.custom(record)]
+            gains = record?.gains ?? Array(repeating: 0, count: EQRecord.frequencies.count)
             guard let active else { return }
-            if let record = records.first(where: { $0.eqId == active }) {
-                eq = EQChoice(id: record.eqId, name: record.name)
-                gains = record.gains
+            if let record, record.eqId == active {
+                eq = EQChoice.custom(record)
             } else if let preset = EQChoice.builtin.first(where: { $0.id == active }) {
                 eq = preset
             }

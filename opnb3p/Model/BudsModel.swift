@@ -8,10 +8,10 @@ import Observation
 /// reaches the device yet.
 @Observable
 final class BudsModel {
-    /// The menu: the built-in presets plus every custom record the buds hold, read from `0122`.
-    var eqChoices: [EQChoice] = EQChoice.builtin
-    /// Stored custom curves, in the order the device reports them.
-    var eqRecords: [EQRecord] = []
+    /// The menu: the built-in presets plus the one custom curve, which is edited in place.
+    var eqChoices: [EQChoice] = EQChoice.builtin + [EQChoice.custom(nil)]
+    /// The stored custom curve, or nil when the buds hold none yet.
+    var customRecord: EQRecord?
 
     /// The six bands the firmware applies, and the only six it accepts.
     static let bands = ["62 Hz", "250 Hz", "1 kHz", "4 kHz", "8 kHz", "16 kHz"]

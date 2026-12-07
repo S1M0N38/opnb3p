@@ -35,7 +35,7 @@ extension BudsModel {
     }
 
     /// A built-in preset is one byte on `0406`. Above 6 that command is acked and ignored, so a custom
-    /// record is made active by writing the record itself with action 2 — measured, and the only way in.
+    /// curve is made active by writing the record itself with action `02`.
     func applyEQ() async {
         guard isLive else { return }
         guard eq.isCustom else {
@@ -44,22 +44,34 @@ extension BudsModel {
             await readEQ()
             return
         }
-        guard let record = eqRecords.first(where: { $0.eqId == eq.id }) else { return }
-        _ = await device.request(Write.eqRecord, record.payload(action: 0x02))
+        if let record = customRecord {
+            _ = await device.request(Write.eqRecord, record.payload(action: 0x02))
+        } else {
+            await createCustomRecord()
+        }
         try? await Task.sleep(for: .milliseconds(400))
         await readEQ()
     }
 
-    /// Editing a gain rewrites the curve that is active. With no custom record yet, one is created and the
-    /// device assigns its id; with one active, action 2 updates it in place — action 1 would take another
-    /// slot, and this firmware only holds three.
+    /// Editing a gain rewrites the one custom curve. The device holds three slots and the app never takes
+    /// a second one: the curve is created on first edit and updated in place from then on.
     func applyGains() async {
         guard isLive, eq.isCustom else { return }
-        guard var record = eqRecords.first(where: { $0.eqId == eq.id }) else { return }
-        record.gains = gains
-        _ = await device.request(Write.eqRecord, record.payload(action: 0x02))
+        if var record = customRecord {
+            record.gains = gains
+            _ = await device.request(Write.eqRecord, record.payload(action: 0x02))
+        } else {
+            await createCustomRecord()
+        }
         try? await Task.sleep(for: .milliseconds(400))
         await readEQ()
+    }
+
+    /// Action `01` creates: the device assigns the id and makes the record active. The id byte sent is a
+    /// placeholder — this unit answers with the id it chose.
+    private func createCustomRecord() async {
+        let record = EQRecord(eqId: 0x07, name: String(localized: "Custom"), gains: gains)
+        _ = await device.request(Write.eqRecord, record.payload(action: 0x01))
     }
 
     /// The range travels with the value: the device takes all three and rejects a value outside them.

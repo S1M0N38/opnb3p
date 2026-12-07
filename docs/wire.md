@@ -93,6 +93,7 @@ action · min i8 (−6) · max i8 (+6) · eqId · nameLen · name · bandCount (
 |---|---|
 | `01` | **create** — the device assigns the id and makes it active |
 | `02` | **update and select** an existing record |
+| `03` | **delete** — the record disappears from `0122` (verified: 3 slots → 2, then → 0) |
 
 - **Three slots on this unit** — it held `desk` (7), `Custom1` (8), `Custom1` (9). A fourth create is
   refused with status `01` and payload `0a`.
@@ -102,6 +103,7 @@ action · min i8 (−6) · max i8 (+6) · eqId · nameLen · name · bandCount (
   is to write the record (`02`). The older note calling `7` "the only accepted eqId" is wrong here; ids are
   assigned by the device.
 - Gains are clamped by the app to −6…+6, the range the device enforces.
+- With no record stored, `010f` falls back to `3` (Balanced).
 
 ## BassWave
 
