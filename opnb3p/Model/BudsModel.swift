@@ -22,7 +22,9 @@ final class BudsModel {
     /// What the buds last reported. Written only by `BudsSession`; the sections read it.
     var snapshot: BudsSnapshot
 
-    var profiles: [GestureProfile]
+    /// Where the library is written. `.none` keeps a preview from overwriting the real one.
+    let store: ProfileStore
+    var profiles: [GestureProfile] { didSet { if profiles != oldValue { store.save(profiles) } } }
     var leftProfileID: GestureProfile.ID { didSet { onEdit(leftProfileID != oldValue) { await self.applyGestures(side: 1) } } }
     var rightProfileID: GestureProfile.ID { didSet { onEdit(rightProfileID != oldValue) { await self.applyGestures(side: 2) } } }
     var ringing = false { didSet { onEdit(ringing != oldValue) { await self.applyRing() } } }
@@ -50,8 +52,13 @@ final class BudsModel {
     /// BassWave's own range, read from `0124` rather than assumed to be −10…+10.
     var bassRange: ClosedRange<Int> = -10...10
 
-    init(snapshot: BudsSnapshot, link: Link = .ready, lastSeen: Date? = nil) {
-        let library = BudsSnapshot.profiles
+    init(snapshot: BudsSnapshot, link: Link = .ready, lastSeen: Date? = nil, store: ProfileStore = .none) {
+        // Nothing saved yet means this is the first run of this build: start from the factory table, and let
+        // the first read replace it with whatever the buds actually do.
+        let saved = store.load()
+        let library = saved.isEmpty ? BudsSnapshot.profiles : saved
+        self.store = store
+        self.libraryIsStandIn = saved.isEmpty
 
         self.snapshot = snapshot
         self.link = link
@@ -70,8 +77,9 @@ final class BudsModel {
         self.effectiveNoise = snapshot.noise
     }
 
-    /// Set by the first gesture read: from then on the library is the user's, not the device's.
-    var gesturesSeeded = false
+    /// True until a gesture read has replaced the stand-in library: the fixtures are the factory table, so
+    /// the first real read wins over them. Once it does, the library is the user's and is only matched.
+    var libraryIsStandIn = true
 
     /// True while the model is being filled from the buds, so a push does not bounce back as a write.
     var isFilling = false
@@ -108,8 +116,16 @@ final class BudsModel {
     /// A new profile starts from the rows the right bud is running, not from a table of our own.
     func addProfile() {
         let current = profiles.first { $0.id == rightProfileID }?.steps.map(\.action) ?? BudsSnapshot.rightActions
-        profiles.append(GestureProfile(name: String(localized: "Custom \(nextCustomNumber)"), actions: current))
+        _ = addProfile(named: String(localized: "Custom \(nextCustomNumber)"), actions: current)
         nextCustomNumber += 1
+    }
+
+    /// Appends and returns, so a read can point a bud at rows the library did not have.
+    @discardableResult
+    func addProfile(named name: String, actions: [BudsSnapshot.Action]) -> GestureProfile {
+        let profile = GestureProfile(name: name, actions: actions)
+        profiles.append(profile)
+        return profile
     }
 
     /// Deleting the profile a bud is using falls back to the first one left.

@@ -3,9 +3,8 @@ import SwiftUI
 
 @main
 struct Opnb3pApp: App {
-    /// Placeholder state until CoreBluetooth lands: the UI edits this model, but
-    /// nothing is sent anywhere yet.
-    @State private var model = BudsModel(snapshot: .connected)
+    /// One model for the window: it owns the link and the gesture library on disk.
+    @State private var model = BudsModel(snapshot: .connected, store: .live)
 
     var body: some Scene {
         WindowGroup("Nord Buds 3 Pro") {

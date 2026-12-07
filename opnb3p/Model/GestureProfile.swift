@@ -4,7 +4,7 @@ import Foundation
 ///
 /// A profile holds these five and nothing about a side: the side is where you
 /// apply it.
-struct GestureStep: Identifiable, Sendable {
+struct GestureStep: Identifiable, Equatable, Sendable {
     var id: BudsSnapshot.Gesture { gesture }
     var gesture: BudsSnapshot.Gesture
     var action: BudsSnapshot.Action
@@ -13,7 +13,7 @@ struct GestureStep: Identifiable, Sendable {
 /// A named set of five gestures, applied to one bud at a time. The device stores a
 /// whole table of ten rows, so applying a profile to the left bud rewrites the left
 /// rows and writes the right rows back unchanged.
-struct GestureProfile: Identifiable, Sendable {
+struct GestureProfile: Identifiable, Equatable, Sendable {
     var id = UUID()
     var name: String
     var steps: [GestureStep]

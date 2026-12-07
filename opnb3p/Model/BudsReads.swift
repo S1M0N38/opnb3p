@@ -127,22 +127,21 @@ extension BudsModel {
     func readGestures() async {
         guard let reply = await device.request(Read.gestures) else { return }
         let rows = Replies.gestures(Array(reply.payload.dropFirst()))
-        // The library belongs to the user, but the *first* read is the device's: a profile showing actions
-        // the buds do not have is the app lying about the hardware. After that, edits stay the user's —
-        // a later read must not overwrite a profile they changed or applied.
+        // The device's rows are the truth about the bud; the library is where a name for them lives. The
+        // first read replaces the stand-in library wholesale, so nothing shows actions the buds lack; after
+        // that each side is pointed at the profile that matches it, and rows that match nothing are added —
+        // a bud running something the library forgot keeps its settings instead of being silently renamed.
         fill {
-            var seeded: [GestureProfile] = []
             for (side, name) in [(UInt8(1), "Left"), (UInt8(2), "Right")] {
                 let actions = rows.filter { $0.side == side }.compactMap { BudsSnapshot.Action(code: $0.function) }
                 guard actions.count == BudsSnapshot.Gesture.allCases.count else { continue }
-                seeded.append(GestureProfile(name: String(localized: "\(name)"), actions: actions))
-            }
-            guard !seeded.isEmpty else { return }
-            if !gesturesSeeded {
-                gesturesSeeded = true
-                profiles = seeded
-                if let first = profiles.first { leftProfileID = first.id }
-                if let last = profiles.last { rightProfileID = last.id }
+                if libraryIsStandIn {
+                    libraryIsStandIn = false
+                    profiles.removeAll()
+                }
+                let id = profiles.first { $0.steps.map(\.action) == actions }?.id
+                    ?? addProfile(named: String(localized: "\(name)"), actions: actions).id
+                if side == 1 { leftProfileID = id } else { rightProfileID = id }
             }
         }
     }
