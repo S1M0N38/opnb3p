@@ -149,7 +149,8 @@ left  (01): single=none        double=next  triple=prev  hold=ANC cycle  longhol
 `0112` → `count` then entries of `mac 6B · len · state · flags · nameLen · name` (`len = 3 + nameLen`).
 `state 2` = connected (any link, BLE or audio). `flags bit0` = the host this reply is addressed to.
 
-Measured: `MacBook Air` (connected), `Pixel 8`, `pro`, `ubuntu`.
+Measured: `MacBook Air` (connected), `Pixel 8`, `thinkpad`, `ubuntu` — names and addresses in this
+repo's fixtures are stand-ins; the record shape and the counts are what was measured.
 
 ## Battery and wear
 

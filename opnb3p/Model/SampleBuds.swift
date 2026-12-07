@@ -3,8 +3,9 @@ import Foundation
 /// Measured sample states: what the previews render, what the tests read, and the stand-in library a cold
 /// start holds until the first read replaces it.
 ///
-/// Nothing here is invented: the hosts are the four pairings the buds reported, the gesture tables are
-/// the rows `0108` answered, and the noise and battery values are readings taken on `0x064414`.
+/// The shapes are measured: four pairing records in the `0112` layout, the rows `0108` answered, the noise
+/// and battery values read on `0x064414`. The host names and addresses are stand-ins — the real ones belong
+/// to someone's hardware and are not the app's business to publish.
 extension BudsSnapshot {
     /// The rows `0108` answered for the right bud: play/pause, next, previous, assistant, nothing.
     static let rightActions: [Action] = [.playPause, .next, .previous, .assistant, .none]
@@ -19,7 +20,7 @@ extension BudsSnapshot {
         GestureProfile(name: "Right", actions: rightActions),
     ]
 
-    /// The pairing table, verbatim from `0112`: four records, the Mac and the phone linked.
+    /// The pairing table in the `0112` shape: four records, the Mac and the phone linked.
     static let hostsForTesting: [Host] = [
         .init(mac: "A4:83:E7:2B:19:5F", name: "MacBook Air", isConnected: true, thisDevice: true, playing: false),
         .init(mac: "3C:52:82:9E:44:B7", name: "Pixel 8", isConnected: true, thisDevice: false, playing: false),
