@@ -31,3 +31,6 @@ Packages/
 
 # Session transcripts
 conversation-to-resume.jsonl
+
+# Release artefacts
+*.dmg

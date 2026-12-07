@@ -1,0 +1,64 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: xcode-27
+    env:
+      APP: NordBuds
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version from the tag
+        id: version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=$(date +%Y.%-m.%-d)-dev" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Ad-hoc signed, exactly as the project declares: no certificate, no notarization, nothing to
+      # store as a secret. Gatekeeper stops the download until the user allows it, and the release
+      # notes say so.
+      - name: Build
+        run: |
+          xcodebuild -project NordBuds.xcodeproj -scheme NordBuds \
+            -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath .build -configuration Release \
+            MARKETING_VERSION="${{ steps.version.outputs.value }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            build
+
+      - name: Disk image
+        run: |
+          app=".build/Build/Products/Release/${APP}.app"
+          stage=".build/dmg"
+          rm -rf "$stage"
+          mkdir -p "$stage"
+          cp -R "$app" "$stage/"
+          ln -s /Applications "$stage/Applications"
+          diskutil image create from \
+            --volumeName "${APP} ${{ steps.version.outputs.value }}" --format UDZO \
+            "$stage" ".build/${APP}-${{ steps.version.outputs.value }}.dmg"
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: NordBuds ${{ steps.version.outputs.value }}
+          generate_release_notes: true
+          prerelease: true
+          body: |
+            Ad-hoc signed: on first launch macOS will stop the app and System Settings →
+            Privacy & Security → **Open Anyway** will let it through.
+
+            Requires macOS 26 on Apple silicon. The app talks only to your buds — no network access,
+            no telemetry.
+          files: .build/${{ env.APP }}-${{ steps.version.outputs.value }}.dmg

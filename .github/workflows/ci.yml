@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    # Xcode 27 is the toolchain the project is built with; the image is macOS 27 on arm64.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v5
+
+      # The model's rules only. The UI lane activates the app and audits its accessibility tree,
+      # which needs a session and a display: `make verify` runs it at a desk, not here.
+      - name: Test the model
+        run: |
+          xcodebuild -project NordBuds.xcodeproj -scheme NordBuds \
+            -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath .build -configuration Debug \
+            test -only-testing:NordBudsTests
