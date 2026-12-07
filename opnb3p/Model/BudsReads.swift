@@ -54,6 +54,7 @@ extension BudsModel {
     func readNoise() async {
         guard let reply = await device.request(Read.noise, [0x01, 0x01]) else { return }
         guard let mask = Replies.noise(Array(reply.payload.dropFirst())) else { return }
+        linkLog("noise read \(mask.rawValue) (mode was \(noise.rawValue))")
         fill {
             effectiveNoise = mask
             if noise != .auto { noise = mask }

@@ -58,6 +58,8 @@ final class BudsModel {
     var lastSeen: Date?
     /// The mode the app believes is in force. Reads answer with the *effect* — with Auto engaged they
     /// report the level it chose — so this is corrected by pushes, never guessed from a read alone.
+    /// True while the noise mode is on its way to the buds, so the picker cannot queue a second choice.
+    var isWritingNoise = false
     var noise: BudsSnapshot.Noise { didSet { onEdit(noise != oldValue) { await self.applyNoise() } } }
     /// What the buds are applying right now, which differs from `noise` only under Auto.
     var effectiveNoise: BudsSnapshot.Noise

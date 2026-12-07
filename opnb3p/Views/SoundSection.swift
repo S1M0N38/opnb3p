@@ -15,6 +15,7 @@ struct SoundSection: View {
                     Text(noise.rawValue).tag(noise)
                 }
             }
+            .disabled(model.isWritingNoise)
             .accessibilityLabel("Noise control")
             .accessibilityIdentifier(AXID.noiseControl)
 

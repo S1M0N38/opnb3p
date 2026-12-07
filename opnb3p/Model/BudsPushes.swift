@@ -63,9 +63,14 @@ extension BudsModel {
         }
     }
 
-    /// `0204 03 <entity> <mask>`: entity 1 is the mode in force, entity 4 the level Auto is applying.
+    /// `0204 03 <entity> <selector> <mask>`: entity 1 states the mode in force, entity 4 the level Auto
+    /// applies, and the selector byte is always `01`.
+    ///
+    /// Reading the second byte as the mask made every ANC push look like "Off" — `01` is the selector,
+    /// not a mode — and the picker flipped to Off after each selection.
     private func applyNoisePush(_ body: [UInt8]) {
-        guard body.count >= 2, let mask = BudsSnapshot.Noise(mask: body[1]) else { return }
+        guard body.count >= 3, let mask = BudsSnapshot.Noise(mask: body[2]) else { return }
+        linkLog("noise push entity \(body[0]) mask \(body[2])")
         fill {
             if body[0] == 0x04 {
                 effectiveNoise = mask

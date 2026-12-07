@@ -6,13 +6,25 @@ import Foundation
 extension BudsModel {
     // MARK: - writes
 
-    /// The noise mode. Auto is written as `80`; the read afterwards reports the level it picked, so the
-    /// mode stands and only the effective level moves.
+    /// The noise mode. No read-back follows: a read answers "off" whenever no bud is in an ear, so
+    /// trusting it made the picker flick to Off and back. The push `0204 03` is the device stating the
+    /// mode, and a refusal (status `0E`, no bud worn) puts the picker back on what is really applied.
     func applyNoise() async {
         guard isLive else { return }
-        _ = await device.request(Write.noise, [0x01, 0x01, noise.mask])
-        try? await Task.sleep(for: .milliseconds(700))
-        await readNoise()
+        isWritingNoise = true
+        defer { isWritingNoise = false }
+        let requested = noise
+        guard let reply = await device.request(Write.noise, [0x01, 0x01, requested.mask]) else {
+            linkLog("noise write \(requested) SILENT, reverting to \(effectiveNoise)")
+            fill { noise = effectiveNoise }
+            return
+        }
+        linkLog("noise write \(requested) status \(reply.payload.first.map { String(format: "%02x", $0) } ?? "none")")
+        guard reply.payload.first == 0x00 else {
+            linkLog("noise write refused, reverting to \(effectiveNoise)")
+            fill { noise = effectiveNoise }
+            return
+        }
     }
 
     func applyFeature(_ feature: Feature, _ on: Bool) async {
