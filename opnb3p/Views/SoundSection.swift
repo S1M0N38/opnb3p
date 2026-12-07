@@ -66,6 +66,7 @@ struct SoundSection: View {
                     GainRow(
                         label: LocalizedStringKey(band),
                         value: $model.gains[index],
+                        range: -6...6,
                         spoken: String(localized: "\(band) gain"),
                         identifier: AXID.eqBand(index)
                     )
@@ -80,7 +81,7 @@ struct SoundSection: View {
     private struct GainRow: View {
         let label: LocalizedStringKey
         @Binding var value: Int
-        var range: ClosedRange<Int> = -10...10
+        let range: ClosedRange<Int>
         let spoken: String
         let identifier: String
 
