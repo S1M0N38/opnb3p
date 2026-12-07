@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import opnb3p
+@testable import NordBuds
 
 /// The model's rules with no pixels involved: what the UI is allowed to assume.
 ///
@@ -15,7 +15,7 @@ struct BudsModelTests {
     /// rather than a truncated command.
     @Test func hostMacsBecomeSixBytesOrNothing() throws {
         let host = try #require(BudsSnapshot.hostsForTesting.first)
-        #expect(host.macBytes == [0x4D, 0x8B, 0x62, 0x16, 0xCA, 0x2C])
+        #expect(host.macBytes == [0xA4, 0x83, 0xE7, 0x2B, 0x19, 0x5F])
         var broken = host
         broken.mac = "not-a-mac"
         #expect(broken.macBytes == nil)

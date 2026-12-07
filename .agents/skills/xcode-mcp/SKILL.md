@@ -1,6 +1,6 @@
 ---
 name: xcode-mcp
-description: Build, run, test, preview and reconfigure opnb3p through Apple's Xcode MCP server. Use when building or running the app, when a build fails and the log is needed, when editing targets, build settings or entitlements, when rendering a SwiftUI preview, or when checking Apple documentation.
+description: Build, run, test, preview and reconfigure NordBuds through Apple's Xcode MCP server. Use when building or running the app, when a build fails and the log is needed, when editing targets, build settings or entitlements, when rendering a SwiftUI preview, or when checking Apple documentation.
 ---
 
 # Xcode MCP
@@ -18,7 +18,7 @@ const [t] = await searchTools("build project", { namespace: "mcp__xcode" })
 // t.description holds the TypeScript declaration: exact name and argument shape
 
 const ws = await tools.mcp__xcode__XcodeOpenWorkspace({
-  path: "/Users/you/Developer/projects/opnb3p/opnb3p.xcodeproj",
+  path: "/Users/you/Developer/projects/opnb3p/NordBuds.xcodeproj",
 })
 const build = await tools.mcp__xcode__BuildProject({
   workspaceIdentifier: ws.structuredContent.workspaceIdentifier,
@@ -36,7 +36,7 @@ returns the declaration — read it rather than guessing an argument.
 - **The approval is a tool call.** Every other tool answers *"This agent isn't approved to use
   Xcode's tools yet"* until `XcodeOpenWorkspace` succeeds. It returns the `workspaceIdentifier`
   that headless calls take.
-- **Paths inside Xcode are project-relative.** `RenderPreview` on `opnb3p/ContentView.swift`; a
+- **Paths inside Xcode are project-relative.** `RenderPreview` on `NordBuds/ContentView.swift`; a
   filesystem path answers `FileNotFoundError`.
 - **Edit sources with the file tools.** The server is for what Xcode knows: build, test, run,
   preview, targets, build settings, entitlements, Apple docs.
@@ -47,7 +47,7 @@ returns the declaration — read it rather than guessing an argument.
 agents to use Xcode tools*, then approve the alert. Diagnoses land in the Xcode issue navigator.
 
 **Headless** (no Xcode window): one-time `sudo xcrun mcp-server enable`, then `xcrun mcp-server
-open opnb3p.xcodeproj`; `status` shows open workspaces, `show-logs` the agent activity. Builds,
+open NordBuds.xcodeproj`; `status` shows open workspaces, `show-logs` the agent activity. Builds,
 tests, debugger commands and preview snapshots all work here — the snapshot PNG path comes back
 in `structuredContent.previewSnapshotPath`.
 
@@ -81,7 +81,7 @@ Selectors are `id:` (add `label:`, `role:`, `text:`, or `label~:` for contains; 
 ```
 
 - Every pressable control must carry an `AXID` identifier before it can be driven; add it to
-  `opnb3p/Accessibility/AXID.swift` and to the view, never invent a selector string inline.
+  `NordBuds/Accessibility/AXID.swift` and to the view, never invent a selector string inline.
 - Popup menus: `click` the pop-up, then `click 'role:AXMenuItem,label:Custom'`. The menu items do
   appear in the tree while the menu is open — but only then, so read the value back with `find`
   rather than assuming.

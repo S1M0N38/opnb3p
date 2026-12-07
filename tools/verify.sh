@@ -14,7 +14,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-APP=(opnb3p/Model/*.swift opnb3p/Views/*.swift opnb3p/Link/*.swift opnb3p/opnb3pApp.swift opnb3p/Accessibility/*.swift)
+APP=(NordBuds/Model/*.swift NordBuds/Views/*.swift NordBuds/Link/*.swift NordBuds/NordBudsApp.swift NordBuds/Accessibility/*.swift)
 # A smoke alarm, not a target: the point is to catch sprawl, never to hit a number.
 # Prefer the simple, idiomatic version even when it is a few lines longer.
 # The per-file ceiling is the rule; the total catches a pile of small files that each look innocent.
@@ -42,27 +42,27 @@ else
 fi
 
 say "build"
-if make build >/tmp/opnb3p-build.log 2>&1; then
-    if grep -q 'warning:' /tmp/opnb3p-build.log; then
-        grep 'warning:' /tmp/opnb3p-build.log | head -5
+if make build >/tmp/NordBuds-build.log 2>&1; then
+    if grep -q 'warning:' /tmp/NordBuds-build.log; then
+        grep 'warning:' /tmp/NordBuds-build.log | head -5
         bad "build produced warnings"
     else
         ok "clean"
     fi
 else
-    tail -20 /tmp/opnb3p-build.log
+    tail -20 /tmp/NordBuds-build.log
     bad "build failed"
 fi
 
 say "identifiers"
 make ax >/dev/null 2>&1
-pkill -f 'opnb3p.app/Contents/MacOS/opnb3p' 2>/dev/null
-while pgrep -f 'opnb3p.app/Contents/MacOS/opnb3p' >/dev/null; do sleep 0.1; done
-open -g .build/Build/Products/Debug/opnb3p.app
+pkill -f 'NordBuds.app/Contents/MacOS/NordBuds' 2>/dev/null
+while pgrep -f 'NordBuds.app/Contents/MacOS/NordBuds' >/dev/null; do sleep 0.1; done
+open -g .build/Build/Products/Debug/NordBuds.app
 sleep 3
 # Static identifiers straight out of AXID.swift, plus the parameterised families
 # whose runtime names a grep cannot write.
-ids=$(grep -oE '^ +static let [a-zA-Z]+ = "[^"]+"' opnb3p/Accessibility/AXID.swift \
+ids=$(grep -oE '^ +static let [a-zA-Z]+ = "[^"]+"' NordBuds/Accessibility/AXID.swift \
       | sed -E 's/.*= "([^"]+)"/\1/' | sort -u)
 # These exist only in some states: the add row hides when both links are taken,
 # the banner hides while the link is live. A state catalog test covers them later.
@@ -86,19 +86,19 @@ done
 
 say "tests"
 rm -rf .build/Verify.xcresult
-if xcodebuild -project opnb3p.xcodeproj -scheme opnb3p -destination 'platform=macOS,arch=arm64' \
+if xcodebuild -project NordBuds.xcodeproj -scheme NordBuds -destination 'platform=macOS,arch=arm64' \
         -derivedDataPath .build -configuration Debug test \
-        -resultBundlePath .build/Verify.xcresult >/tmp/opnb3p-test.log 2>&1; then
-    model=$(grep -oE 'Test run with [0-9]+ tests' /tmp/opnb3p-test.log | tail -1)
-    ui=$(grep -oE 'Executed [0-9]+ tests, with [0-9]+ failures' /tmp/opnb3p-test.log | tail -1)
+        -resultBundlePath .build/Verify.xcresult >/tmp/NordBuds-test.log 2>&1; then
+    model=$(grep -oE 'Test run with [0-9]+ tests' /tmp/NordBuds-test.log | tail -1)
+    ui=$(grep -oE 'Executed [0-9]+ tests, with [0-9]+ failures' /tmp/NordBuds-test.log | tail -1)
     ok "${model:-model tests} · ${ui:-UI tests}"
 else
-    grep -E '(error:|✘ Test)' /tmp/opnb3p-test.log | grep -v 'linkd.autoShortcut' | head -10
+    grep -E '(error:|✘ Test)' /tmp/NordBuds-test.log | grep -v 'linkd.autoShortcut' | head -10
     bad "tests failed"
 fi
 
 say "capture"
-open -g .build/Build/Products/Debug/opnb3p.app
+open -g .build/Build/Products/Debug/NordBuds.app
 sleep 2
 mkdir -p .build/shots
 if .build/axctl shot .build/shots/verify.png >/dev/null 2>&1; then

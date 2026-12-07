@@ -4,7 +4,7 @@ Guidance for coding agents (pi) working in this repository.
 
 ## What this is
 
-`opnb3p` — a macOS app for configuring the **OnePlus Nord Buds 3 Pro** (product `0x064414`):
+`NordBuds` — a macOS app for configuring the **OnePlus Nord Buds 3 Pro** (product `0x064414`):
 noise control, EQ, BassWave, gestures, battery, find-my-buds — the settings the HeyMelody
 phone app owns on Android, which macOS has no way to reach.
 
@@ -20,7 +20,7 @@ control's `didSet` writes, and every read lands under `fill` so it is not mistak
 Shipped and verified on hardware: noise control (six modes), game mode, auto play/pause, BassWave,
 EQ presets plus one custom curve edited in place, gestures, disconnect, find-my-buds, the link
 states, and the battery/wear readings with their pushes. The checkout directory is
-`~/Developer/projects/opnb3p`; project, target, product and bundle are all `opnb3p`.
+`~/Developer/projects/NordBuds`; project, target, product and bundle are all `NordBuds`.
 
 **Prior research lives in `../../buds`** (`~/Developer/buds`) — a private repo with a working CLI
 and menu-bar app for this exact model. Read `../../buds/docs/protocol.md` before designing
@@ -34,19 +34,19 @@ paid for. It is reference, not a dependency: nothing here imports it.
 | Xcode | 27.1+ |
 | Swift | 6.0 language mode, strict concurrency, `MainActor` default isolation |
 | Deployment target | macOS 26.0 |
-| Bundle ID | `com.s1m0n38.opnb3p` |
+| Bundle ID | `com.s1m0n38.nordbuds` |
 | Signing | ad-hoc (`CODE_SIGN_IDENTITY = "-"`), sandboxed, no team |
 | Capabilities | App Sandbox, `com.apple.security.device.bluetooth`, `NSBluetoothAlwaysUsageDescription` |
 
 ## Layout
 
 ```
-opnb3p.xcodeproj/          project (synchronized folder group — new files compile automatically)
+NordBuds.xcodeproj/          project (synchronized folder group — new files compile automatically)
 Makefile                   the build/run/test loop
-opnb3p/
+NordBuds/
   AppIcon.icon/            app icon source: icon.json + editable SVG layers
-  opnb3pApp.swift          @main App, scenes, commands
-  opnb3p.entitlements      sandbox + bluetooth
+  NordBudsApp.swift          @main App, scenes, commands
+  NordBuds.entitlements      sandbox + bluetooth
   Assets.xcassets/         asset catalog (the icon is not here; it is AppIcon.icon)
   Model/BudsModel.swift      @Observable editable state; the seam between SwiftUI and the wire
   Model/BudsLink.swift       link states, and the line the banner shows for each
@@ -74,8 +74,8 @@ opnb3p/
   Views/PairDeviceSheet.swift   the case-button pairing steps
   Localizable.xcstrings      String Catalog; empty until someone translates
   Accessibility/AXID.swift   stable identifier for every control an agent or test drives
-opnb3pTests/               the model's rules, Swift Testing; no UI
-opnb3pUITests/             the accessibility audit, the identifier sweep, the capture lane
+NordBudsTests/               the model's rules, Swift Testing; no UI
+NordBudsUITests/             the accessibility audit, the identifier sweep, the capture lane
 .pi/mcp.json               project-scoped MCP: Apple Xcode tools via `xcrun mcpbridge`
 .agents/skills/xcode-mcp/  how to drive that server (the only project-local skill)
 tools/axctl.swift          accessibility driver: read the running app, press its controls
@@ -84,7 +84,7 @@ tools/verify.sh            the gate: lines, build, identifiers, tests, capture
 docs/wire.md               measured protocol facts for this unit
 ```
 
-`project.pbxproj` uses `PBXFileSystemSynchronizedRootGroup`: files added under `opnb3p/` are
+`project.pbxproj` uses `PBXFileSystemSynchronizedRootGroup`: files added under `NordBuds/` are
 compiled without editing the project. Do not hand-add `PBXBuildFile` entries.
 
 ## Build, run, test
@@ -139,7 +139,7 @@ Rules that keep this working:
   `.accessibilityLabel` with the same words made VoiceOver read `"Strength, Strength"`. Labels
   are only for controls that are otherwise unnamed.
 - **No `sleep` when a state can be awaited** — `wait --value` polls instead of guessing.
-- Accessibility Inspector: `performAccessibilityAudit()` in `opnb3pUITests` runs the same checks in
+- Accessibility Inspector: `performAccessibilityAudit()` in `NordBudsUITests` runs the same checks in
   CI. Its handler ignores only what `AuditTests.ignores` names, with the reason. It has already
   caught a real one: a `Toggle` nested inside an `HStack` is found by identifier but has no
   accessibility action, so VoiceOver cannot flip it. Make the control the row.
@@ -172,7 +172,7 @@ with `make probe` and correct the file.
 
 ## App icon
 
-`opnb3p/AppIcon.icon` is the source of truth: `icon.json` plus flat SVG layers in `Assets/`, which
+`NordBuds/AppIcon.icon` is the source of truth: `icon.json` plus flat SVG layers in `Assets/`, which
 the system composites with Liquid Glass at render time. `make icon` runs `actool` (the validator),
 then renders the package in every appearance with Icon Composer's `ictool` into
 `.build/icon/render/`. A normal build compiles the same bundle, so no project entry is needed.
@@ -226,7 +226,7 @@ Rules that bite:
   the agreed set is gone; the rule is what survived it, and the glyphs live in the views.
 - User-visible text is localizable; use `String(localized:)` once text grows past the skeleton.
 - No third-party dependencies without asking first; prefer Apple frameworks.
-- Keep the app sandboxed. New capability = new entitlement in `opnb3p.entitlements`, documented here.
+- Keep the app sandboxed. New capability = new entitlement in `NordBuds.entitlements`, documented here.
 
 ## macOS platform expectations (HIG)
 
@@ -240,14 +240,14 @@ Rules that bite:
 
 Settled 2026-10-27; revisit only with a reason.
 
-- **Ad-hoc signing, macOS 26.0, `com.s1m0n38.opnb3p`.** A team is needed to distribute; a lower
+- **Ad-hoc signing, macOS 26.0, `com.s1m0n38.nordbuds`.** A team is needed to distribute; a lower
   deployment target trades API availability for machines this app will not run on.
 - **Committed `project.pbxproj`, no XcodeGen.** The synchronized group needs no edits per file;
   generation only pays off with many targets or deterministic CI.
 - **Attached Xcode bridge by default, headless for batch runs.** Approval lives in Xcode, so
   attached is where a surprise is visible; headless is for build/test sweeps.
-- **Tests arrive with the first model type.** `opnb3pTests` holds the model's rules and
-  `opnb3pUITests` the audit; neither is ceremony, both run under `make test`.
+- **Tests arrive with the first model type.** `NordBudsTests` holds the model's rules and
+  `NordBudsUITests` the audit; neither is ceremony, both run under `make test`.
 - **`make verify` is the definition of done; line counts are a smoke alarm, not a target.** It
   fails only above 2,600 lines total or 200 in one file, and it counts `Link/` too — that hole is
   how the largest file grew unseen. The per-file number is the rule; the total catches a pile of
@@ -268,7 +268,7 @@ Settled 2026-10-27; revisit only with a reason.
   it on first edit, and offers no second. A curve someone made in HeyMelody is therefore *this* curve,
   not another menu row — the alternative was a menu whose rows depend on another app's history.
 - **The gesture library lives on disk, keyed by nothing.** The buds own the table in force; the library
-  is the user's names and their extra profiles, in `Application Support/opnb3p/profiles.json` as names
+  is the user's names and their extra profiles, in `Application Support/NordBuds/profiles.json` as names
   plus action codes. The first read after a cold start replaces the stand-in library wholesale; every
   read after that points each bud at the profile whose rows match and adds one when nothing matches, so
   a bud changed elsewhere shows up as itself instead of being silently renamed.

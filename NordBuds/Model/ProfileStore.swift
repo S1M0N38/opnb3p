@@ -16,7 +16,7 @@ struct ProfileStore: Sendable {
 
     static let live = ProfileStore(
         url: URL.applicationSupportDirectory
-            .appending(path: "opnb3p", directoryHint: .isDirectory)
+            .appending(path: "NordBuds", directoryHint: .isDirectory)
             .appending(path: "profiles.json")
     )
 

@@ -1,4 +1,4 @@
-# opnb3p
+# NordBuds
 
 A macOS app for configuring the **OnePlus Nord Buds 3 Pro** — noise control, EQ, bass, gestures,
 battery. The settings otherwise only exist inside the HeyMelody phone app, which macOS cannot run.
@@ -6,8 +6,8 @@ battery. The settings otherwise only exist inside the HeyMelody phone app, which
 Status: UI skeleton. No Bluetooth code yet — the three panes edit local state seeded from
 measured sample snapshots.
 
-> The checkout directory is `~/Developer/projects/opnb3p`; project, target, product and bundle
-> are all `opnb3p`.
+> The checkout directory is `~/Developer/projects/NordBuds`; project, target, product and bundle
+> are all `NordBuds`.
 
 Prior reverse-engineering of this model — wire format, firmware container, a working CLI — lives
 in the sibling repo `../../buds`.
@@ -27,14 +27,14 @@ make icon     # validate the icon, then render every appearance
 ```
 
 The targets wrap `xcodebuild` with this project's scheme and destination — read `Makefile`.
-Or open `opnb3p.xcodeproj` in Xcode and press ⌘R.
+Or open `NordBuds.xcodeproj` in Xcode and press ⌘R.
 
 ## Project layout
 
 ```
-opnb3p.xcodeproj/     Xcode project (synchronized folder group)
+NordBuds.xcodeproj/     Xcode project (synchronized folder group)
 Makefile              the build/run/test loop
-opnb3p/               app sources, AppIcon.icon, asset catalog, entitlements
+NordBuds/               app sources, AppIcon.icon, asset catalog, entitlements
 .pi/mcp.json          project-scoped MCP: Apple Xcode tools via xcrun mcpbridge
 .agents/skills/       xcode-mcp (the only project-local skill)
 AGENTS.md             conventions for coding agents
@@ -48,7 +48,7 @@ This repo is set up for [pi](https://github.com/earendil-works/pi-coding-agent):
   (Xcode 26.3+): its own build, test, run, preview and documentation tools. No third-party build MCP.
   - *Attached* (default): the project open in Xcode with Settings → Intelligence → **Allow external
     agents to use Xcode tools**, then approve the alert.
-  - *Headless*: `sudo xcrun mcp-server enable` once, then `xcrun mcp-server open opnb3p.xcodeproj`.
+  - *Headless*: `sudo xcrun mcp-server enable` once, then `xcrun mcp-server open NordBuds.xcodeproj`.
   - After cloning, run `pi` in this directory and accept project trust so `.pi/mcp.json` and the
     project skill load.
 - **Skills.** `xcode-mcp` travels with the repo. `grilling` (stress-test a plan into numbered

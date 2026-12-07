@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA0000000000000000000005"
-               BuildableName = "opnb3p.app"
-               BlueprintName = "opnb3p"
-               ReferencedContainer = "container:opnb3p.xcodeproj">
+               BuildableName = "NordBuds.app"
+               BlueprintName = "NordBuds"
+               ReferencedContainer = "container:NordBuds.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,9 +33,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "2442A90630C1B51400D75743"
-               BuildableName = "opnb3pTests.xctest"
-               BlueprintName = "opnb3pTests"
-               ReferencedContainer = "container:opnb3p.xcodeproj">
+               BuildableName = "NordBudsTests.xctest"
+               BlueprintName = "NordBudsTests"
+               ReferencedContainer = "container:NordBuds.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -43,9 +43,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "2442A91030C1B51900D75743"
-               BuildableName = "opnb3pUITests.xctest"
-               BlueprintName = "opnb3pUITests"
-               ReferencedContainer = "container:opnb3p.xcodeproj">
+               BuildableName = "NordBudsUITests.xctest"
+               BlueprintName = "NordBudsUITests"
+               ReferencedContainer = "container:NordBuds.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -65,9 +65,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000005"
-            BuildableName = "opnb3p.app"
-            BlueprintName = "opnb3p"
-            ReferencedContainer = "container:opnb3p.xcodeproj">
+            BuildableName = "NordBuds.app"
+            BlueprintName = "NordBuds"
+            ReferencedContainer = "container:NordBuds.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -82,9 +82,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA0000000000000000000005"
-            BuildableName = "opnb3p.app"
-            BlueprintName = "opnb3p"
-            ReferencedContainer = "container:opnb3p.xcodeproj">
+            BuildableName = "NordBuds.app"
+            BlueprintName = "NordBuds"
+            ReferencedContainer = "container:NordBuds.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

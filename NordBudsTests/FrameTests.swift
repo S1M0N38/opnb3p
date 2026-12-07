@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import opnb3p
+@testable import NordBuds
 
 /// The frame codec against bytes the real buds sent, not against bytes we invented.
 ///

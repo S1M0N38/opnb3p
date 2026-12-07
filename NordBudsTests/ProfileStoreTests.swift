@@ -1,14 +1,14 @@
 import Foundation
 import Testing
 
-@testable import opnb3p
+@testable import NordBuds
 
 @Suite("Gesture profile library on disk")
 struct ProfileStoreTests {
     /// A file of its own per test; the real library is never touched.
     private func tempStore() -> ProfileStore {
         ProfileStore(url: FileManager.default.temporaryDirectory
-            .appending(path: "opnb3p-profiles-\(UUID().uuidString).json"))
+            .appending(path: "NordBuds-profiles-\(UUID().uuidString).json"))
     }
 
     @Test("a library survives a save and a load, names and rows intact")
@@ -60,7 +60,7 @@ struct ProfileStoreTests {
 struct ProfileStoreWriteTests {
     private func model() -> (BudsModel, ProfileStore) {
         let store = ProfileStore(url: FileManager.default.temporaryDirectory
-            .appending(path: "opnb3p-model-\(UUID().uuidString).json"))
+            .appending(path: "NordBuds-model-\(UUID().uuidString).json"))
         return (BudsModel(snapshot: .connected, store: store), store)
     }
 

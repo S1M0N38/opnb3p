@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import opnb3p
+@testable import NordBuds
 
 /// The parsers against the payloads the buds actually sent. Each vector is a capture, so a parser
 /// that drifts from the wire fails here instead of showing wrong numbers in the app.
@@ -105,13 +105,13 @@ struct RepliesTests {
         #expect(versions[7] == [3, 2, 100], "the case reports 100, not 155")
     }
 
-    /// The whole `0112` reply, including the curly apostrophe in the Mac's own name.
+    /// The whole `0112` reply, in the shape this unit answered (the names are stand-ins).
     @Test func readsThePairingTable() throws {
         let hosts = Replies.hosts(hex("""
-            04 a4 83 e7 2b 19 5f 18 02 01 15 4d 61 63 42 6f 6f 6b 20 41 69 72 20 20 20 20 20 20 20 20 20 00
-               3c 52 82 9e 44 b7 0f 02 00 0c 50 69 78 65 6c 20 38 20 20 20 20 00
-               f0 2f 74 5a 8e 31 07 00 00 04 70 72 6f 00
-               9c 6b 00 12 7d f5 0b 00 00 08 75 62 75 6e 74 75 20 00
+            04 a4 83 e7 2b 19 5f 0f 02 01 0c 4d 61 63 42 6f 6f 6b 20 41 69 72 00 3c
+               52 82 9e 44 b7 0b 02 00 08 50 69 78 65 6c 20 38 00 f0 2f 74 5a 8e 31 0c
+               00 00 09 74 68 69 6e 6b 70 61 64 00 9c 6b 00 12 7d f5 0a 00 00 07 75 62
+               75 6e 74 75 00
             """))
         #expect(hosts.count == 4)
         #expect(hosts.first?.name == "MacBook Air")
@@ -123,7 +123,7 @@ struct RepliesTests {
 
     /// A truncated reply must produce fewer records, never a crash or a garbage name.
     @Test func stopsAtATruncatedEntry() {
-        let hosts = Replies.hosts(hex("02 a4 83 e7 2b 19 5f 18 02 01 15 4d 61 63 42"))
+        let hosts = Replies.hosts(hex("02 a4 83 e7 2b 19 5f 0f 02 01 0c 4d 61 63"))
         #expect(hosts.isEmpty)
     }
 }

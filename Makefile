@@ -1,7 +1,7 @@
-PROJECT := opnb3p.xcodeproj
-SCHEME  := opnb3p
+PROJECT := NordBuds.xcodeproj
+SCHEME  := NordBuds
 DD      := .build
-TESTS   := opnb3pTests
+TESTS   := NordBudsTests
 
 XC := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS,arch=arm64' -derivedDataPath $(DD)
 
@@ -19,20 +19,20 @@ SHOTS  := $(DD)/shots
 .PHONY: help build release run test verify analyze clean open logs icon ax ui shot check sheet probe
 
 help:  ## list targets
-	@echo "opnb3p — make <target>"
+	@echo "NordBuds — make <target>"
 	@echo
 	@awk 'BEGIN{FS=":.*## "} /^[a-z]+:.*## /{printf "  %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 build:  ## Debug build
 	@$(XC) -configuration Debug -quiet build
-	@echo "built $(DD)/Build/Products/Debug/opnb3p.app"
+	@echo "built $(DD)/Build/Products/Debug/NordBuds.app"
 
 release:  ## Release build
 	@$(XC) -configuration Release -quiet build
-	@echo "built $(DD)/Build/Products/Release/opnb3p.app"
+	@echo "built $(DD)/Build/Products/Release/NordBuds.app"
 
 run: build  ## build, then launch the app
-	@open "$(DD)/Build/Products/Debug/opnb3p.app"
+	@open "$(DD)/Build/Products/Debug/NordBuds.app"
 
 test:  ## run both lanes: model tests, then the audit and capture UI tests
 	@rm -rf $(DD)/Test.xcresult
@@ -54,7 +54,7 @@ open:  ## open the project in Xcode
 	@open $(PROJECT)
 
 logs:  ## stream the running app's unified log (Ctrl-C to stop)
-	@log stream --process opnb3p --level debug --style compact
+	@log stream --process NordBuds --level debug --style compact
 
 $(AXCTL): tools/axctl.swift
 	@mkdir -p $(DD)
@@ -79,9 +79,9 @@ shot: ax  ## capture the running app window to .build/shots/app.png
 	@$(AXCTL) shot $(SHOTS)/app.png
 
 check: build  ## rebuild, relaunch, dump the tree and capture the window
-	@kill `pgrep -f 'opnb3p.app/Contents/MacOS/opnb3p'` 2>/dev/null || true
-	@while pgrep -f 'opnb3p.app/Contents/MacOS/opnb3p' >/dev/null; do sleep 0.1; done
-	@open $(DD)/Build/Products/Debug/opnb3p.app
+	@kill `pgrep -f 'NordBuds.app/Contents/MacOS/NordBuds'` 2>/dev/null || true
+	@while pgrep -f 'NordBuds.app/Contents/MacOS/NordBuds' >/dev/null; do sleep 0.1; done
+	@open $(DD)/Build/Products/Debug/NordBuds.app
 	@sleep 2
 	@mkdir -p $(SHOTS)
 	@$(MAKE) --no-print-directory ax >/dev/null
@@ -93,7 +93,7 @@ sheet:  ## compose PNGs into one labelled grid (make sheet ARGS="out.png 3 600 3
 
 icon:  ## compile AppIcon.icon, then render every appearance
 	@rm -rf $(DD)/icon && mkdir -p $(DD)/icon/render
-	@xcrun actool opnb3p/AppIcon.icon --compile $(DD)/icon \
+	@xcrun actool NordBuds/AppIcon.icon --compile $(DD)/icon \
 		--platform macosx --minimum-deployment-target 26.0 --app-icon AppIcon \
 		--output-partial-info-plist $(DD)/icon/partial.plist \
 		--output-format human-readable-text
@@ -103,14 +103,14 @@ icon:  ## compile AppIcon.icon, then render every appearance
 		echo "Xcode > Open Developer Tool > Icon Composer, then retry; or make icon ICTOOL=/path/to/ictool"; \
 		exit 1; }
 	@for r in Default Dark ClearLight ClearDark TintedLight TintedDark; do \
-		"$(ICTOOL)" opnb3p/AppIcon.icon --export-image \
+		"$(ICTOOL)" NordBuds/AppIcon.icon --export-image \
 			--output-file $(DD)/icon/render/$$r-512.png --platform macOS --rendition $$r \
 			--width 512 --height 512 --scale 1 --design-generation 27 >/dev/null; done
 	@for s in 64 32 16; do \
-		"$(ICTOOL)" opnb3p/AppIcon.icon --export-image \
+		"$(ICTOOL)" NordBuds/AppIcon.icon --export-image \
 			--output-file $(DD)/icon/render/Default-$$s.png --platform macOS --rendition Default \
 			--width $$s --height $$s --scale 1 --design-generation 27 >/dev/null; done
-	@"$(ICTOOL)" opnb3p/AppIcon.icon --export-image \
+	@"$(ICTOOL)" NordBuds/AppIcon.icon --export-image \
 		--output-file $(DD)/icon/render/Default-512-gen26.png --platform macOS --rendition Default \
 		--width 512 --height 512 --scale 1 --design-generation 26 >/dev/null
 	@echo "icons:   $(DD)/icon/AppIcon.png"

@@ -23,7 +23,7 @@ import Foundation
 
 func resolvePid(_ spec: String?) -> pid_t {
     if let spec, let n = Int32(spec), n > 0 { return n }
-    let needle = (spec ?? ProcessInfo.processInfo.environment["AXCTL_APP"] ?? "opnb3p").lowercased()
+    let needle = (spec ?? ProcessInfo.processInfo.environment["AXCTL_APP"] ?? "NordBuds").lowercased()
     for app in NSWorkspace.shared.runningApplications {
         let name = (app.localizedName ?? "").lowercased()
         let bundle = (app.bundleIdentifier ?? "").lowercased()

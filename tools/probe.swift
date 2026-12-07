@@ -1,7 +1,7 @@
 import CoreBluetooth
 import Foundation
 
-// opnb3p probe — the wire, without a UI in the way. Not the app and not shipped: the app will
+// NordBuds probe — the wire, without a UI in the way. Not the app and not shipped: the app will
 // talk through DeviceLink, and this is how a protocol question gets answered in seconds while
 // that seam is being built. Everything it prints is raw.
 //
@@ -107,7 +107,7 @@ func leb(_ value: Int) -> [UInt8] {
 
 /// Blocking: every call waits on a semaphore while CoreBluetooth runs on its own queue.
 final class Probe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate, @unchecked Sendable {
-    private let queue = DispatchQueue(label: "opnb3p.probe")
+    private let queue = DispatchQueue(label: "NordBuds.probe")
     private let lock = NSLock()
     private var central: CBCentralManager!
     private var peripheral: CBPeripheral?
@@ -466,7 +466,7 @@ case "watch":
 
 default:
     say("""
-    opnb3p probe — the wire, without a UI in the way
+    NordBuds probe — the wire, without a UI in the way
 
       probe scan [sec]              what is advertising, and whether it advertises 079A
       probe connect [sec]           connect, list the characteristics, subscribe
