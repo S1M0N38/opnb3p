@@ -44,34 +44,28 @@ extension BudsModel {
             await readEQ()
             return
         }
-        if let record = customRecord {
-            _ = await device.request(Write.eqRecord, record.payload(action: 0x02))
-        } else {
-            await createCustomRecord()
-        }
-        try? await Task.sleep(for: .milliseconds(400))
-        await readEQ()
+        await writeCustomCurve()
     }
 
     /// Editing a gain rewrites the one custom curve. The device holds three slots and the app never takes
     /// a second one: the curve is created on first edit and updated in place from then on.
     func applyGains() async {
         guard isLive, eq.isCustom else { return }
+        await writeCustomCurve()
+    }
+
+    /// Action `02` updates and selects; `01` creates, and the id byte sent with it is a placeholder —
+    /// the device assigns the id and answers with it.
+    private func writeCustomCurve() async {
         if var record = customRecord {
             record.gains = gains
-            _ = await device.request(Write.eqRecord, record.payload(action: 0x02))
+            _ = await device.request(Write.eqRecord, record.payload(.update))
         } else {
-            await createCustomRecord()
+            let record = EQRecord(eqId: 0x07, name: String(localized: "Custom"), gains: gains)
+            _ = await device.request(Write.eqRecord, record.payload(.create))
         }
         try? await Task.sleep(for: .milliseconds(400))
         await readEQ()
-    }
-
-    /// Action `01` creates: the device assigns the id and makes the record active. The id byte sent is a
-    /// placeholder — this unit answers with the id it chose.
-    private func createCustomRecord() async {
-        let record = EQRecord(eqId: 0x07, name: String(localized: "Custom"), gains: gains)
-        _ = await device.request(Write.eqRecord, record.payload(action: 0x01))
     }
 
     /// The range travels with the value: the device takes all three and rejects a value outside them.
@@ -89,7 +83,7 @@ extension BudsModel {
     /// would be "forget" and this firmware does not implement it, so the app does not offer it.
     func disconnect(_ host: BudsSnapshot.Host) async {
         guard isLive, let mac = host.macBytes else { return }
-        _ = await device.request(0x040B, [0x01] + mac + [0x00])
+        _ = await device.request(Write.window, [0x01] + mac + [0x00])
         try? await Task.sleep(for: .milliseconds(500))
         await readHosts()
     }

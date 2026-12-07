@@ -15,14 +15,19 @@ struct EQRecord: Equatable, Sendable, Identifiable {
 
     var id: UInt8 { eqId }
 
-    /// A record with no name is not something the app offers.
-    var isUsable: Bool { !name.isEmpty && gains.count == EQRecord.frequencies.count }
+    /// What `0x0418` is asked to do. This firmware acts on these two and acks the rest.
+    enum Action: UInt8 {
+        /// The device assigns the id and makes the new record active.
+        case create = 0x01
+        /// Update an existing record, and select it — the only way to make a custom curve active.
+        case update = 0x02
+    }
 
-    /// The `0x0418` payload. `action` is 1 to create (the device assigns the id) and 2 to update and
-    /// select an existing record — the two values this firmware acts on.
-    func payload(action: UInt8) -> [UInt8] {
+    /// The `0x0418` payload.
+    func payload(_ action: Action) -> [UInt8] {
         let name = Array(self.name.utf8.prefix(32))
-        var out: [UInt8] = [action, 0xFA, 0x06, eqId, UInt8(name.count)] + name
+        // The range travels with the record: −6 and +6, one byte each.
+        var out: [UInt8] = [action.rawValue, 0xFA, 0x06, eqId, UInt8(name.count)] + name
         out.append(UInt8(EQRecord.frequencies.count))
         for (index, frequency) in EQRecord.frequencies.enumerated() {
             let gain = Int8(clamping: max(-6, min(6, gains[index])))

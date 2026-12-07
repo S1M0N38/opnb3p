@@ -80,6 +80,14 @@ The phone app's labels were checked from the app itself: **Low → `40`, Medium 
   the app must display rather than crash on.
 - A change pushes `0504 <preset>` and `0508 <min> <max> <cur>`.
 
+## A silent link
+
+A connection can report connected, report the notification subscription live, accept writes, and deliver
+nothing — measured repeatedly on this unit, with a **242-byte** write budget instead of the negotiated
+512 while a fresh process talked normally. So "connected and subscribed" is not evidence of a channel:
+the app reads one capability (`0100`) after subscribing and treats silence as a lost link. The
+CoreBluetooth identifier also rotates between sessions, which is why nothing is ever cached.
+
 ## Custom equaliser
 
 `0122` reads the stored records; `0418` writes one. The payload is the same shape without the leading

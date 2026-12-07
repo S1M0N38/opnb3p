@@ -1,11 +1,12 @@
 import Foundation
 import Observation
 
-/// The editable state of one connected pair.
+/// The editable state of one pair of buds.
 ///
-/// `snapshot` is what the link reported and stays read-only until CoreBluetooth
-/// can write it back; everything else is what the UI is editing. Nothing here
-/// reaches the device yet.
+/// Every stored property below is a control on screen: pressing one runs a `didSet` that writes to the
+/// buds, so the model is the seam between SwiftUI and the wire. Reads arrive through
+/// `BudsSession`/`BudsReads` and land here under `fill`, which is what stops a read from being mistaken
+/// for an edit and written straight back.
 @Observable
 final class BudsModel {
     /// The menu: the built-in presets plus the one custom curve, which is edited in place.

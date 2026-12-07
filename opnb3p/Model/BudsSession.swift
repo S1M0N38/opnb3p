@@ -29,6 +29,7 @@ extension BudsModel {
         static let bass: UInt16 = 0x041B
         static let gestures: UInt16 = 0x0401
         static let ring: UInt16 = 0x0400
+        static let window: UInt16 = 0x040B
     }
 
     /// Feature ids, all verified against the device.
@@ -56,15 +57,15 @@ extension BudsModel {
         device.stop()
     }
 
-    /// The buds are asleep or out of range; ask again rather than waiting for a relaunch.
     /// Runs a model update that came from the buds, so the property observers stay quiet and nothing
-    /// bounces back as a write.
+    /// bounces back as a write. Every read goes through it.
     func fill(_ body: () -> Void) {
         isFilling = true
         body()
         isFilling = false
     }
 
+    /// The buds were asleep or out of range; ask again rather than waiting for a relaunch.
     func retry() {
         device.start()
     }

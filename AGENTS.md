@@ -14,10 +14,13 @@ other OnePlus models have (Zen mode, AI Translate, Spotify Tap, GMN) store on th
 never dispatch, so the UI must not offer them: an option list is a fact about this device, not a
 guess.
 
-State: UI skeleton, no Bluetooth code yet. The app is a single window: one `Form` with three
-sections — buds, sound, gestures — all editing an `@Observable` `BudsModel` seeded from measured
-sample snapshots. Every edit is local; no write reaches the buds. The checkout
-directory is `~/Developer/projects/opnb3p`; project, target, product and bundle are all `opnb3p`.
+State: **it talks to the buds.** One window, one `Form` with three sections — buds, sound,
+gestures — over an `@Observable` `BudsModel` that is the seam between SwiftUI and the wire: every
+control's `didSet` writes, and every read lands under `fill` so it is not mistaken for an edit.
+Shipped and verified on hardware: noise control (six modes), game mode, auto play/pause, BassWave,
+EQ presets plus one custom curve edited in place, gestures, disconnect, find-my-buds, the link
+states, and the battery/wear readings with their pushes. The checkout directory is
+`~/Developer/projects/opnb3p`; project, target, product and bundle are all `opnb3p`.
 
 **Prior research lives in `../../buds`** (`~/Developer/buds`) — a private repo with a working CLI
 and menu-bar app for this exact model. Read `../../buds/docs/protocol.md` before designing
@@ -33,7 +36,7 @@ paid for. It is reference, not a dependency: nothing here imports it.
 | Deployment target | macOS 26.0 |
 | Bundle ID | `com.s1m0n38.opnb3p` |
 | Signing | ad-hoc (`CODE_SIGN_IDENTITY = "-"`), sandboxed, no team |
-| Capabilities | App Sandbox, `com.apple.security.device.bluetooth`, `NSBluetoothAlwaysUsageDescription` (both in place, unused until CoreBluetooth lands) |
+| Capabilities | App Sandbox, `com.apple.security.device.bluetooth`, `NSBluetoothAlwaysUsageDescription` |
 
 ## Layout
 
@@ -45,16 +48,26 @@ opnb3p/
   opnb3pApp.swift          @main App, scenes, commands
   opnb3p.entitlements      sandbox + bluetooth
   Assets.xcassets/         asset catalog (the icon is not here; it is AppIcon.icon)
-  Model/BudsModel.swift      @Observable editable state; the seam CoreBluetooth will feed
+  Model/BudsModel.swift      @Observable editable state; the seam between SwiftUI and the wire
   Model/BudsLink.swift       link states, and the line the banner shows for each
-  Model/BudsNoise.swift      noise in the wire's shape and in the person's
-  Model/BudsSnapshot.swift   one measured device read (values from fw155, not guesses)
-  Model/GestureProfile.swift a named set of five gestures for one bud
-  Model/SampleBuds.swift     measured sample snapshots for previews and the app today
+  Model/BudsSession.swift    connect, refresh, and the edit→write switch every control goes through
+  Model/BudsReads.swift      the boot read, one command per function (each is also a write's read-back)
+  Model/BudsWrites.swift     one function per control: the command, its status byte, and what a refusal means
+  Model/BudsPushes.swift     the unsolicited frames: noise mode, battery, wear, case, clock
+  Model/BudsSnapshot.swift   the wire's vocabulary: modes, actions, placements, hosts, one measured read
+  Model/EQChoice.swift       the preset menu, and the one custom entry
+  Model/EQRecord.swift       a stored custom curve: id, name, six bands, and its `0418` payload
+  Model/GestureProfile.swift a named set of five gestures for the buds
+  Model/ProfileStore.swift   the library on disk: names and action codes, nothing else
+  Model/SampleBuds.swift     measured sample snapshots for previews and tests
+  Link/Frame.swift           the codec: LEN/PAYLEN asymmetry, acks, replies
+  Link/Replies.swift         parsers for each reply and push shape, tested on captures
+  Link/BluetoothLink.swift   the session's view of the link: discovery, request/reply, the handshake
+  Link/BluetoothLinkDelegate.swift  the CoreBluetooth half: stack callbacks translated, nothing decided
   Views/ContentView.swift    the app's single window: one Form, three sections
   Views/OverviewSection.swift  case, buds, battery rails, per-bud profile, dual connection
   Views/ConnectionSection.swift dual connection switch, paired hosts, add flow
-  Views/SoundSection.swift   noise control, listening, BassWave, presets
+  Views/SoundSection.swift   noise control, listening, BassWave, presets, the six custom bands
   Views/EQCurve.swift        the custom curve, drawn from the six band values
   Views/GesturesSection.swift  the profile library
   Views/LinkBanner.swift     the status line above the sections
@@ -77,7 +90,8 @@ compiled without editing the project. Do not hand-add `PBXBuildFile` entries.
 ## Build, run, test
 
 `make` is the terminal loop; run it with no arguments to list the targets (build, run, test,
-verify, analyze, clean). `make verify` is the gate and the only command that means "done": line
+verify, analyze, clean, probe, logs).`make probe` builds the BLE probe; it is how every wire fact in
+`docs/wire.md` was measured and how a disputed one gets settled. `make verify` is the gate and the only command that means "done": line
 budget, a warning-free build, every `AXID` resolving in the running app, both test lanes, and a
 window capture. `make test` alone is just the two test lanes. The UI lane activates the app —
 XCUITest cannot be made invisible — so it is its own step, never run while someone is typing.
@@ -145,6 +159,12 @@ carries **no service UUID**, so a service-filtered scan finds nothing; **two hos
 channel at once**, so a phone running HeyMelody is not a blocker and there is no `busy` state; and a
 shut lid makes the buds push `case = 00` and then disconnect on their own — normal, not an error to
 retry.
+
+**Three more facts, all paid for in hours.** Connected and subscribed is not talking: a link can
+report `notify state true` and swallow every byte, so the app handshakes with one `0100` read after
+subscribing and shows "Connection lost" instead of fixtures. Replies are matched on the **command**,
+never the sequence number, because this firmware re-stamps its own. And the CoreBluetooth identifier
+**rotates** between sessions, so the app scans every time and connects to nothing it remembers.
 
 `docs/wire.md` is the authority for commands, masks and push shapes. When the code and that file
 disagree, the file was measured and the code is wrong; when the wire and that file disagree, re-measure
@@ -229,8 +249,9 @@ Settled 2026-10-27; revisit only with a reason.
 - **Tests arrive with the first model type.** `opnb3pTests` holds the model's rules and
   `opnb3pUITests` the audit; neither is ceremony, both run under `make test`.
 - **`make verify` is the definition of done; line counts are a smoke alarm, not a target.** It
-  prints the total and the largest file and fails only above 2,000 lines or 200 in one file — the
-  point is to catch sprawl, not to hit a number. When two shapes tie, take the simpler, more
+  fails only above 2,600 lines total or 200 in one file, and it counts `Link/` too — that hole is
+  how the largest file grew unseen. The per-file number is the rule; the total catches a pile of
+  small files that each look innocent. When two shapes tie, take the simpler, more
   idiomatic one even if it is a few lines longer, and delete the abstraction that only existed to
   save characters.
 - **Strings are localizable now, translated never (yet).** `Text("literal")` and
@@ -243,6 +264,16 @@ Settled 2026-10-27; revisit only with a reason.
   R2 was promoted file-per-type into `Model/` and `Views/`, and the gallery, the losing shells and
   the fixture-only `Design/` folder were deleted. Re-adding a variant gallery means re-adding a
   throwaway, not a feature.
+- **One custom EQ curve, edited in place.** The buds hold three record slots; the app takes one, creates
+  it on first edit, and offers no second. A curve someone made in HeyMelody is therefore *this* curve,
+  not another menu row — the alternative was a menu whose rows depend on another app's history.
+- **The gesture library lives on disk, keyed by nothing.** The buds own the table in force; the library
+  is the user's names and their extra profiles, in `Application Support/opnb3p/profiles.json` as names
+  plus action codes. The first read after a cold start replaces the stand-in library wholesale; every
+  read after that points each bud at the profile whose rows match and adds one when nothing matches, so
+  a bud changed elsewhere shows up as itself instead of being silently renamed.
+- **Unknown is not zero.** A case with no battery reading shows "—" with the rail hidden; a stored value
+  the app cannot explain is dropped, never turned into a plausible-looking one.
 - **Only `xcode-mcp` is project-local.** `grilling` and `writing-for-agents` are generic and live
   in `~/.agents/skills/`.
 

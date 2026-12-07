@@ -14,10 +14,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-APP=(opnb3p/Model/*.swift opnb3p/Views/*.swift opnb3p/opnb3pApp.swift opnb3p/Accessibility/*.swift)
+APP=(opnb3p/Model/*.swift opnb3p/Views/*.swift opnb3p/Link/*.swift opnb3p/opnb3pApp.swift opnb3p/Accessibility/*.swift)
 # A smoke alarm, not a target: the point is to catch sprawl, never to hit a number.
 # Prefer the simple, idiomatic version even when it is a few lines longer.
-TOTAL_CEILING=2000
+# The per-file ceiling is the rule; the total catches a pile of small files that each look innocent.
+# 26 files at 200 would allow 5200, so 2600 is an average of 100 — enough headroom to work, not to sprawl.
+TOTAL_CEILING=2600
 FILE_CEILING=200
 fail=0
 

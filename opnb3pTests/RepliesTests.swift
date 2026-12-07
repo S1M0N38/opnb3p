@@ -68,7 +68,7 @@ struct RepliesTests {
     /// The `0418` payload is the same record without the leading count, and what we write is what we read.
     @Test func writesTheRecordItRead() {
         let record = EQRecord(eqId: 7, name: "desk", gains: [-4, 2, 5, 0, 0, 0])
-        let payload = record.payload(action: 0x02)
+        let payload = record.payload(.update)
         #expect(payload.prefix(4) == [0x02, 0xFA, 0x06, 0x07], "action, −6, +6, eqId")
         #expect(payload[4] == 4, "nameLen")
         #expect(Replies.eqRecords([0x01] + payload) == [record])
@@ -76,7 +76,7 @@ struct RepliesTests {
 
     @Test func clampsGainsToTheRangeTheDeviceEnforces() {
         let record = EQRecord(eqId: 7, name: "loud", gains: [-20, 20, 0, 0, 0, 0])
-        let payload = record.payload(action: 0x01)
+        let payload = record.payload(.create)
         let bands = Array(payload.suffix(18))
         #expect(bands[0...1] == [0x3E, 0x00], "62 Hz, little-endian")
         #expect(bands[2] == 0xFA, "−6 dB, clamped from −20")
