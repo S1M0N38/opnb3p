@@ -1,6 +1,7 @@
 import Foundation
 
-/// Measured sample states, for previews and for the app before a radio exists.
+/// Measured sample states: what the previews render, what the tests read, and the stand-in library a cold
+/// start holds until the first read replaces it.
 ///
 /// Nothing here is invented: the hosts are the four pairings the buds reported, the gesture tables are
 /// the rows `0108` answered, and the noise and battery values are readings taken on `0x064414`.
@@ -11,7 +12,8 @@ extension BudsSnapshot {
     /// The rows for the left bud. It has no single-tap action and its hold cycles noise control.
     static let leftActions: [Action] = [.none, .next, .previous, .noise, .none]
 
-    /// The library as the buds arrive with it: one profile per bud, each holding that bud's own rows.
+    /// The library as the buds left the factory: one profile per bud, each holding that bud's own rows.
+    /// Only a stand-in — the first gesture read replaces it with what the buds are running now.
     static let profiles: [GestureProfile] = [
         GestureProfile(name: "Left", actions: leftActions),
         GestureProfile(name: "Right", actions: rightActions),
