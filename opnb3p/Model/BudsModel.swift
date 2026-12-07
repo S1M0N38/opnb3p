@@ -70,6 +70,9 @@ final class BudsModel {
         self.effectiveNoise = snapshot.noise
     }
 
+    /// Set by the first gesture read: from then on the library is the user's, not the device's.
+    var gesturesSeeded = false
+
     /// True while the model is being filled from the buds, so a push does not bounce back as a write.
     var isFilling = false
 

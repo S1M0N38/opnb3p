@@ -126,7 +126,10 @@ action · min i8 (−6) · max i8 (+6) · eqId · nameLen · name · bandCount (
 ## Gesture table
 
 `0108` reads `count` then 10 rows of `side · group · action · function`; `0401` writes the whole table
-back (ack is one byte). The measured table, which the app's fixtures must match:
+back (ack is one byte), so changing one side means reading all ten rows and sending them back.
+
+The measured table, which the app seeds its profile library from on the first read — a profile showing
+actions the buds do not have is the app lying about the hardware:
 
 ```
 right (02): single=play/pause  double=next  triple=prev  hold=assistant  longhold=none

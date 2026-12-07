@@ -127,14 +127,22 @@ extension BudsModel {
     func readGestures() async {
         guard let reply = await device.request(Read.gestures) else { return }
         let rows = Replies.gestures(Array(reply.payload.dropFirst()))
-        // The library is the user's, not a mirror of the device: it is seeded once from what the buds
-        // run, and a later read must not overwrite a profile the user has edited (or applied).
+        // The library belongs to the user, but the *first* read is the device's: a profile showing actions
+        // the buds do not have is the app lying about the hardware. After that, edits stay the user's —
+        // a later read must not overwrite a profile they changed or applied.
         fill {
+            var seeded: [GestureProfile] = []
             for (side, name) in [(UInt8(1), "Left"), (UInt8(2), "Right")] {
-                guard !profiles.contains(where: { $0.name == name }) else { continue }
                 let actions = rows.filter { $0.side == side }.compactMap { BudsSnapshot.Action(code: $0.function) }
                 guard actions.count == BudsSnapshot.Gesture.allCases.count else { continue }
-                profiles.append(GestureProfile(name: String(localized: "\(name)"), actions: actions))
+                seeded.append(GestureProfile(name: String(localized: "\(name)"), actions: actions))
+            }
+            guard !seeded.isEmpty else { return }
+            if !gesturesSeeded {
+                gesturesSeeded = true
+                profiles = seeded
+                if let first = profiles.first { leftProfileID = first.id }
+                if let last = profiles.last { rightProfileID = last.id }
             }
         }
     }
