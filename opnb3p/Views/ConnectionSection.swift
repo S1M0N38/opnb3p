@@ -5,13 +5,13 @@ import SwiftUI
 ///
 /// Rows are `LabeledContent` like every other section, so the icons, the value
 /// column and the separators are the Form's, not a set of hand-tuned widths.
-/// A host's row is its action surface: Disconnect frees the link, Forget Device…
-/// deletes the buds' record after a confirmation. There is no Connect action —
-/// this firmware acks it and does nothing, because the host must initiate.
+/// A host's row is its action surface, and it offers one action: Disconnect, which sends `040B` and
+/// makes the host drop. "Forget Device" is what the phone app shows — this firmware has no
+/// implementation for it, so the app does not pretend to offer one. There is no Connect action either:
+/// `040B` would need a link to act on, and a host must initiate its own.
 struct ConnectionSection: View {
     @Bindable var model: BudsModel
 
-    @State private var hostToForget: BudsSnapshot.Host?
     @State private var showingAddDevice = false
 
     private let linksMax = 2
@@ -36,21 +36,6 @@ struct ConnectionSection: View {
         }
         .sheet(isPresented: $showingAddDevice) {
             PairDeviceSheet()
-        }
-        .confirmationDialog(
-            "Forget “\(hostToForget?.name ?? "this device")”?",
-            isPresented: Binding(
-                get: { hostToForget != nil },
-                set: { if !$0 { hostToForget = nil } }
-            ),
-            presenting: hostToForget
-        ) { host in
-            Button("Forget Device", role: .destructive) {
-                model.forget(host)
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("This deletes the pairing from the buds.")
         }
     }
 
@@ -79,16 +64,14 @@ struct ConnectionSection: View {
         }
     }
 
+    /// Disconnect only. "Forget Device" is the action the phone app shows and this firmware does not
+    /// implement — `040B` action 2 is accepted and then ignored — so the app does not offer it.
     private func actions(_ host: BudsSnapshot.Host, index: Int) -> some View {
         Menu {
-            if host.isConnected {
-                Button("Disconnect") {
-                    model.disconnect(host)
-                }
+            Button("Disconnect") {
+                Task { await model.disconnect(host) }
             }
-            Button("Forget Device…", role: .destructive) {
-                hostToForget = host
-            }
+            .disabled(!host.isConnected)
         } label: {
             Image(systemName: "ellipsis")
         }

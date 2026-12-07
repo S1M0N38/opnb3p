@@ -106,18 +106,6 @@ final class BudsModel {
         hosts.filter(\.isConnected)
     }
 
-    /// Frees the link but keeps the pairing record.
-    func disconnect(_ host: BudsSnapshot.Host) {
-        guard let index = hosts.firstIndex(where: { $0.id == host.id }) else { return }
-        hosts[index].isConnected = false
-        hosts[index].playing = false
-    }
-
-    /// Deletes the buds' pairing record and link key.
-    func forget(_ host: BudsSnapshot.Host) {
-        hosts.removeAll { $0.id == host.id }
-    }
-
     /// New profiles get an incremental Custom N name; the user can rename them.
     private var nextCustomNumber = 1
 

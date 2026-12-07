@@ -62,7 +62,7 @@ struct OverviewSection: View {
         symbol: String,
         title: String,
         state: String,
-        battery: Int,
+        battery: Int?,
         profile: Binding<GestureProfile.ID>? = nil,
         side: String? = nil
     ) -> some View {
@@ -96,18 +96,22 @@ struct OverviewSection: View {
         }
     }
 
-    private func batteryRail(_ level: Int) -> some View {
+    /// No reading is not zero: the case answers `00` whenever no bud is docked, and a rail at 0 % would
+    /// claim a flat battery the buds never reported.
+    private func batteryRail(_ level: Int?) -> some View {
         HStack(spacing: 8) {
-            ProgressView(value: Double(level), total: 100)
+            ProgressView(value: Double(level ?? 0), total: 100)
                 .progressViewStyle(.linear)
-                .tint(level > 20 ? .accentColor : .red)
+                .tint(level.map { $0 > 20 } == true ? .accentColor : .red)
                 .frame(width: 90)
+                .opacity(level == nil ? 0 : 1)
                 .accessibilityHidden(true)
-            Text("\(level)%")
+            Text(level.map { "\($0)%" } ?? "—")
                 .font(.callout.weight(.medium))
                 .monospacedDigit()
+                .foregroundStyle(level == nil ? .secondary : .primary)
                 .frame(width: 40, alignment: .trailing)
-                .accessibilityLabel(String(localized: "Battery \(level) percent"))
+                .accessibilityLabel(level.map { String(localized: "Battery \($0) percent") } ?? String(localized: "Battery unknown"))
         }
     }
 }

@@ -10,7 +10,11 @@ extension BudsModel {
                 switch entity {
                 case 1: (snapshot.left.battery, snapshot.left.charging) = (reading.percent, reading.charging)
                 case 2: (snapshot.right.battery, snapshot.right.charging) = (reading.percent, reading.charging)
-                case 3: (snapshot.caseState.battery, snapshot.caseState.pluggedIn) = (reading.percent, reading.charging)
+                case 3: snapshot.caseState = .init(
+                    battery: reading.percent == 0 ? nil : reading.percent,
+                    lidOpen: snapshot.caseState.lidOpen,
+                    pluggedIn: reading.charging
+                )
                 default: break
                 }
             }

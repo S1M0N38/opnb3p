@@ -11,22 +11,14 @@ import Testing
 struct BudsModelTests {
     private func connected() -> BudsModel { BudsModel(snapshot: .connected) }
 
-    @Test func disconnectFreesTheLinkAndKeepsThePairing() throws {
-        let model = connected()
-        let host = try #require(model.hosts.first)
-        model.disconnect(host)
-        let after = try #require(model.hosts.first { $0.id == host.id })
-        #expect(after.isConnected == false)
-        #expect(after.playing == false)
-    }
-
-    @Test func forgetDeletesThePairing() throws {
-        let model = connected()
-        let host = try #require(model.hosts.first)
-        let before = model.hosts.count
-        model.forget(host)
-        #expect(model.hosts.count == before - 1)
-        #expect(model.hosts.contains { $0.id == host.id } == false)
+    /// `040B` wants six bytes per host; a record whose MAC is not a plain address produces nothing
+    /// rather than a truncated command.
+    @Test func hostMacsBecomeSixBytesOrNothing() throws {
+        let host = try #require(BudsSnapshot.hostsForTesting.first)
+        #expect(host.macBytes == [0x4D, 0x8B, 0x62, 0x16, 0xCA, 0x2C])
+        var broken = host
+        broken.mac = "not-a-mac"
+        #expect(broken.macBytes == nil)
     }
 
     @Test func everyNoiseMaskIsDistinctAndDetectable() {

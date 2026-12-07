@@ -142,7 +142,8 @@ struct BudsSnapshot: Sendable {
     }
 
     struct CaseState: Sendable {
-        var battery: Int
+        /// `nil` while no bud is docked: the case reports `00` then, which is "no reading", not empty.
+        var battery: Int?
         var lidOpen: Bool
         var pluggedIn: Bool
     }
@@ -151,6 +152,14 @@ struct BudsSnapshot: Sendable {
     /// unit has `flags` bit 0 or 0 — so there is no per-host glyph: the app would be inventing one.
     struct Host: Identifiable, Sendable {
         var id: String { mac }
+
+        /// Six bytes for `040B`, or nil if the record's address is not a plain `AA:BB:…` MAC.
+        var macBytes: [UInt8]? {
+            let parts = mac.split(separator: ":")
+            guard parts.count == 6 else { return nil }
+            let bytes = parts.compactMap { UInt8($0, radix: 16) }
+            return bytes.count == 6 ? bytes : nil
+        }
         var mac: String
         var name: String
         var isConnected: Bool

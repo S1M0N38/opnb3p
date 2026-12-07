@@ -42,6 +42,15 @@ extension BudsModel {
         await readBass()
     }
 
+    /// `040B <count>{<mac 6><action>}`: action 0 disconnects the host and keeps its pairing. Action 2
+    /// would be "forget" and this firmware does not implement it, so the app does not offer it.
+    func disconnect(_ host: BudsSnapshot.Host) async {
+        guard isLive, let mac = host.macBytes else { return }
+        _ = await device.request(0x040B, [0x01] + mac + [0x00])
+        try? await Task.sleep(for: .milliseconds(500))
+        await readHosts()
+    }
+
     func applyRing() async {
         guard isLive else { return }
         _ = await device.request(Write.ring, [ringing ? 0x01 : 0x00])

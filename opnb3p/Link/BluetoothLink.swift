@@ -36,6 +36,7 @@ final class BluetoothLink: NSObject {
     private var central: CBCentralManager?
     private var peripheral: CBPeripheral?
     private var writer: CBCharacteristic?
+    private var notifier: CBCharacteristic?
     private var seq: UInt8 = 1
     private var waiting: (cmd: UInt16, continuation: CheckedContinuation<Frame?, Never>)?
 
@@ -195,12 +196,16 @@ extension BluetoothLink: CBCentralManagerDelegate, CBPeripheralDelegate {
     ) {
         for characteristic in service.characteristics ?? [] {
             if characteristic.uuid == Self.writeUUID { writer = characteristic }
-            if characteristic.uuid == Self.notifyUUID { peripheral.setNotifyValue(true, for: characteristic) }
+            if characteristic.uuid == Self.notifyUUID {
+                notifier = characteristic
+                peripheral.setNotifyValue(true, for: characteristic)
+            }
         }
         guard writer != nil else {
             set(.notFound)
             return
         }
+        linkLog("subscribed \(notifier != nil)")
         set(.ready)
     }
 
@@ -209,10 +214,12 @@ extension BluetoothLink: CBCentralManagerDelegate, CBPeripheralDelegate {
         didUpdateValueFor characteristic: CBCharacteristic,
         error: Error?
     ) {
-        guard
-            let data = characteristic.value,
-            let frame = Frame.decode([UInt8](data))
-        else { return }
+        guard let data = characteristic.value else { return }
+        linkLog("in \(data.count)B \([UInt8](data).prefix(8).map { String(format: "%02x", $0) }.joined(separator: " "))")
+        guard let frame = Frame.decode([UInt8](data)) else {
+            linkLog("undecodable")
+            return
+        }
 
         if frame.cmd == 0x0500 {
             answerClock(seq: frame.seq)

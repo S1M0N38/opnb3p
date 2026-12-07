@@ -6,7 +6,9 @@ extension BudsModel {
 
     /// Pushes: the buds telling us what changed, with no request of ours involved.
     func apply(_ frame: Frame) {
-        let payload = Array(frame.payload.dropFirst())
+        // A push has no status byte — only replies do. Dropping one here silently misread every push:
+        // `0504 05` became empty and a wear push started at the wrong field.
+        let payload = frame.payload
         switch frame.cmd {
         case 0x0204:
             guard let event = payload.first else { return }
@@ -36,7 +38,11 @@ extension BudsModel {
                 switch entity {
                 case 1: (snapshot.left.battery, snapshot.left.charging) = (reading.percent, reading.charging)
                 case 2: (snapshot.right.battery, snapshot.right.charging) = (reading.percent, reading.charging)
-                case 3: (snapshot.caseState.battery, snapshot.caseState.pluggedIn) = (reading.percent, reading.charging)
+                case 3: snapshot.caseState = .init(
+                    battery: reading.percent == 0 ? nil : reading.percent,
+                    lidOpen: snapshot.caseState.lidOpen,
+                    pluggedIn: reading.charging
+                )
                 default: break
                 }
             }

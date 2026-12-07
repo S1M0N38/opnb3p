@@ -18,7 +18,7 @@ extension BudsSnapshot {
     ]
 
     /// The pairing table, verbatim from `0112`: four records, the Mac and the phone linked.
-    private static let hosts: [Host] = [
+    static let hostsForTesting: [Host] = [
         .init(mac: "A4:83:E7:2B:19:5F", name: "MacBook Air", isConnected: true, thisDevice: true, playing: false),
         .init(mac: "3C:52:82:9E:44:B7", name: "Pixel 8", isConnected: true, thisDevice: false, playing: false),
         .init(mac: "F0:2F:74:5A:8E:31", name: "thinkpad", isConnected: false, thisDevice: false, playing: false),
@@ -39,7 +39,7 @@ extension BudsSnapshot {
         multipoint: true,
         gameMode: false,
         autoPlayPause: true,
-        hosts: hosts,
+        hosts: hostsForTesting,
     )
 
     private static func variant(_ edit: (inout BudsSnapshot) -> Void) -> BudsSnapshot {
@@ -49,7 +49,7 @@ extension BudsSnapshot {
     }
 
     /// Nothing linked: every record keeps its pairing, none is connected.
-    private static let dormant = hosts.map { host in
+    private static let dormant = hostsForTesting.map { host in
         var copy = host
         copy.isConnected = false
         copy.playing = false

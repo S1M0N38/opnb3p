@@ -44,6 +44,12 @@ final class AuditTests: XCTestCase {
         if issue.auditType.rawValue == 1, issue.element?.identifier == "link.notice" {
             return true
         }
+        // Contrast on a disabled control: WCAG 1.4.3 exempts inactive components, and macOS dims them
+        // by design. The whole form is disabled whenever the link is down, so without this the audit's
+        // result depends on whether the buds happened to be awake.
+        if issue.auditType.rawValue == 1, issue.element?.isEnabled == false {
+            return true
+        }
         switch issue.auditType.rawValue {
         case 8589934592:
             return true

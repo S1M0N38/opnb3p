@@ -15,6 +15,7 @@ struct LinkBanner: View {
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 Text(notice)
+                    .accessibilityIdentifier(AXID.linkNotice)
                 Spacer(minLength: 0)
                 if model.link == .notFound || model.link == .linkLost {
                     Button("Try Again") { model.retry() }
@@ -29,7 +30,6 @@ struct LinkBanner: View {
             // A solid fill, not a material: the audit fails contrast on translucent text, and a reason
             // the app is not working has to be the most readable thing on screen.
             .background(Color(nsColor: .windowBackgroundColor))
-            .accessibilityIdentifier(AXID.linkNotice)
         }
     }
 
