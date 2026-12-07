@@ -46,19 +46,20 @@ struct SoundSection: View {
             GainRow(
                 label: "Level",
                 value: $model.bass,
+                range: model.bassRange,
                 spoken: "BassWave level",
                 identifier: AXID.bassWaveLevel
             )
             .disabled(!model.bassOn)
 
-            Picker("Preset", selection: $model.eqPreset) {
-                ForEach(BudsModel.EQPreset.allCases) { preset in
-                    Text(preset.rawValue).tag(preset)
+            Picker("Preset", selection: $model.eq) {
+                ForEach(model.eqChoices) { choice in
+                    Text(choice.name).tag(choice)
                 }
             }
             .accessibilityIdentifier(AXID.eqPreset)
 
-            if model.eqPreset == .custom {
+            if model.eq.isCustom {
                 EQCurve(gains: model.gains)
 
                 ForEach(Array(BudsModel.bands.enumerated()), id: \.offset) { index, band in
@@ -79,6 +80,7 @@ struct SoundSection: View {
     private struct GainRow: View {
         let label: LocalizedStringKey
         @Binding var value: Int
+        var range: ClosedRange<Int> = -10...10
         let spoken: String
         let identifier: String
 
@@ -90,7 +92,7 @@ struct SoundSection: View {
                             get: { Double(value) },
                             set: { value = Int($0.rounded()) }
                         ),
-                        in: -10...10
+                        in: Double(range.lowerBound)...Double(range.upperBound)
                     )
                     .accessibilityLabel(spoken)
                     .accessibilityIdentifier(identifier)
@@ -117,7 +119,7 @@ struct SoundSection: View {
     Form {
         SoundSection(model: {
             let model = BudsModel(snapshot: .connected)
-            model.eqPreset = .custom
+            model.eq = EQChoice.builtin[0]
             return model
         }())
     }

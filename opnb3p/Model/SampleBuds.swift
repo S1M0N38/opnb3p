@@ -33,7 +33,7 @@ extension BudsSnapshot {
         right: .init(placement: .outOfCase, battery: 100, charging: false),
         caseState: .init(battery: 80, lidOpen: true, pluggedIn: false),
         noise: .high,
-        eq: .balanced,
+        eq: EQChoice.builtin[0],
         bass: 0,
         bassOn: true,
         multipoint: true,

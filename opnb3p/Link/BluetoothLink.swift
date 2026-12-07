@@ -36,9 +36,15 @@ final class BluetoothLink: NSObject {
     private var central: CBCentralManager?
     private var peripheral: CBPeripheral?
     private var writer: CBCharacteristic?
+    /// Exposed so the session can say why a read did nothing.
+    var hasWriter: Bool { writer != nil }
     private var notifier: CBCharacteristic?
     private var seq: UInt8 = 1
     private var waiting: (cmd: UInt16, continuation: CheckedContinuation<Frame?, Never>)?
+    /// Identifiers that connected but never answered. These buds rotate their address, and a stale one can
+    /// still report "connected" while nothing behind it serves — so a silent link is not trusted twice.
+    private var silent: Set<UUID> = []
+    private var restarts = 0
 
     /// Starts discovery, or restarts it after the buds went away. Every outcome, including "not
     /// found", arrives through `onChange`.
@@ -52,6 +58,7 @@ final class BluetoothLink: NSObject {
         }
         self.peripheral = nil
         writer = nil
+        restarts = 0
         set(.connecting)
         if let central {
             central.scanForPeripherals(withServices: nil, options: nil)
@@ -79,10 +86,14 @@ final class BluetoothLink: NSObject {
     /// One request, one reply: the whole frame, status byte included. `nil` means silence, which on
     /// this firmware is the normal answer to a command it does not implement.
     func request(_ cmd: UInt16, _ payload: [UInt8] = [], timeout: Duration = .seconds(4)) async -> Frame? {
-        guard let peripheral, let writer else { return nil }
+        guard let peripheral, let writer else {
+            linkLog("request \(String(format: "%04x", cmd)) with no link")
+            return nil
+        }
         let frame = Frame(cmd: cmd, seq: nextSeq(), payload: payload)
         let pending = await withCheckedContinuation { continuation in
             waiting = (frame.cmd, continuation)
+            linkLog("out \(frame.bytes.map { String(format: "%02x", $0) }.joined(separator: " ")) budget \(peripheral.maximumWriteValueLength(for: .withoutResponse)) state \(peripheral.state.rawValue)")
             peripheral.writeValue(Data(frame.bytes), for: writer, type: .withoutResponse)
             Task { [weak self] in
                 try? await Task.sleep(for: timeout)
@@ -100,6 +111,24 @@ final class BluetoothLink: NSObject {
         let clock = withUnsafeBytes(of: &seconds) { Array($0) }
         let frame = Frame(cmd: 0x8500, seq: seq, payload: [0x00] + clock)
         peripheral.writeValue(Data(frame.bytes), for: writer, type: .withoutResponse)
+    }
+
+    /// One more scan after a silent link, but not forever: three tries and the app says it cannot find
+    /// the buds rather than spinning.
+    private func restart() {
+        restarts += 1
+        guard restarts <= 3 else {
+            set(.notFound)
+            return
+        }
+        set(.connecting)
+        if central == nil {
+            // A fresh manager per attempt: the probe proves that a new process talks to these buds while
+            // a reused central can hold a half-open link it reports as connected.
+            central = CBCentralManager(delegate: self, queue: .main)
+        } else {
+            central?.scanForPeripherals(withServices: nil, options: nil)
+        }
     }
 
     private func nextSeq() -> UInt8 {
@@ -154,8 +183,8 @@ extension BluetoothLink: CBCentralManagerDelegate, CBPeripheralDelegate {
         rssi RSSI: NSNumber
     ) {
         let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? peripheral.name ?? ""
-        guard name.contains(Self.advertisedName) else { return }
-        linkLog("found \(name)")
+        linkLog("candidate \(peripheral.identifier) rssi \(RSSI) name \(name)")
+        guard name.contains(Self.advertisedName), !silent.contains(peripheral.identifier) else { return }
         central.stopScan()
         connect(peripheral)
     }
@@ -194,6 +223,7 @@ extension BluetoothLink: CBCentralManagerDelegate, CBPeripheralDelegate {
         didDiscoverCharacteristicsFor service: CBService,
         error: Error?
     ) {
+        linkLog("service \(service.uuid.uuidString) chars \((service.characteristics ?? []).map { $0.uuid.uuidString.prefix(4) + ":" + String($0.properties.rawValue) })")
         for characteristic in service.characteristics ?? [] {
             if characteristic.uuid == Self.writeUUID { writer = characteristic }
             if characteristic.uuid == Self.notifyUUID {
@@ -205,8 +235,31 @@ extension BluetoothLink: CBCentralManagerDelegate, CBPeripheralDelegate {
             set(.notFound)
             return
         }
-        linkLog("subscribed \(notifier != nil)")
-        set(.ready)
+        // Nothing is written here: every reply arrives as a notification, so the handshake waits for
+        // `didUpdateNotificationStateFor`. Writing before the subscription is live loses the answer.`
+    }
+
+    /// The subscription is the moment the channel becomes usable. Connected and subscribed is still not
+    /// the same as talking — a link can be reported connected with nothing behind it — so one capability
+    /// read decides, and a silent link is dropped instead of being shown as ready.
+    func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
+        guard characteristic.isNotifying else { return }
+        let identifier = peripheral.identifier
+        Task { [weak self] in
+            guard let self else { return }
+            if await request(0x0100, timeout: .seconds(3)) != nil {
+                linkLog("handshake answered")
+                restarts = 0
+                set(.ready)
+            } else {
+                linkLog("connected but silent \(identifier)")
+                silent.insert(identifier)
+                self.peripheral = nil
+                writer = nil
+                central?.cancelPeripheralConnection(peripheral)
+                set(.linkLost)
+            }
+        }
     }
 
     func peripheral(

@@ -61,10 +61,26 @@ extension BudsModel {
         }
     }
 
-    func readPreset() async {
-        guard let reply = await device.request(Read.preset) else { return }
-        guard let preset = Replies.eqPreset(Array(reply.payload.dropFirst())) else { return }
-        fill { eqPreset = preset }
+    /// The stored custom curves and which one is active. Ids and names both come from the device: the
+    /// records are the user's own ("desk", "Custom1"), so the app never invents a name for them.
+    func readEQ() async {
+        var records: [EQRecord] = []
+        if let reply = await device.request(Read.eqRecords) {
+            records = Replies.eqRecords(Array(reply.payload.dropFirst()))
+        }
+        let active = await device.request(Read.preset).flatMap { Replies.eqId(Array($0.payload.dropFirst())) }
+        linkLog("eq records \(records.count) \(records.map(\.name)) active \(active.map(String.init) ?? "none")")
+        fill {
+            eqRecords = records
+            eqChoices = EQChoice.builtin + EQChoice.distinguishing(records)
+            guard let active else { return }
+            if let record = records.first(where: { $0.eqId == active }) {
+                eq = EQChoice(id: record.eqId, name: record.name)
+                gains = record.gains
+            } else if let preset = EQChoice.builtin.first(where: { $0.id == active }) {
+                eq = preset
+            }
+        }
     }
 
     func readBass() async {

@@ -24,7 +24,11 @@ extension BudsModel {
         case 0x0503 where payload.count >= 3:
             applyFeaturePush(id: payload[1], on: payload[2] != 0)
         case 0x0504:
-            if let preset = Replies.eqPreset(payload) { fill { eqPreset = preset } }
+            // The new active id. A custom id needs the record to name it, so this waits for a read.
+            if let id = Replies.eqId(payload), let choice = eqChoices.first(where: { $0.id == id }) {
+                fill { eq = choice }
+                Task { await readEQ() }
+            }
         case 0x0508:
             if let value = Replies.bass(payload) { fill { bass = value.value } }
         default:

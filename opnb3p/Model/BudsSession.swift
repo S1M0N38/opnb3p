@@ -13,6 +13,7 @@ extension BudsModel {
         static let versions: UInt16 = 0x0105
         static let noise: UInt16 = 0x010C
         static let preset: UInt16 = 0x010F
+        static let eqRecords: UInt16 = 0x0122
         static let bass: UInt16 = 0x0124
         static let features: UInt16 = 0x010D
         static let hosts: UInt16 = 0x0112
@@ -24,6 +25,7 @@ extension BudsModel {
         static let noise: UInt16 = 0x0404
         static let feature: UInt16 = 0x0403
         static let preset: UInt16 = 0x0406
+        static let eqRecord: UInt16 = 0x0418
         static let bass: UInt16 = 0x041B
         static let gestures: UInt16 = 0x0401
         static let ring: UInt16 = 0x0400
@@ -70,11 +72,12 @@ extension BudsModel {
 
     /// Everything the sections display, from the buds rather than from a fixture.
     func refresh() async {
+        linkLog("refresh start, writer \(device.hasWriter)")
         await readBattery()
         await readWear()
         await readVersions()
         await readNoise()
-        await readPreset()
+        await readEQ()
         await readBass()
         await readFeatures()
         await readHosts()

@@ -43,12 +43,44 @@ struct RepliesTests {
         #expect(Replies.bass(hex("f6 0a 03"))?.value == 3)
     }
 
-    @Test func readsThePresetId() {
-        #expect(Replies.eqPreset(hex("03")) == .balanced)
-        #expect(Replies.eqPreset(hex("04")) == .clearVocals)
-        #expect(Replies.eqPreset(hex("05")) == .bass)
-        #expect(Replies.eqPreset(hex("07")) == .custom)
-        #expect(Replies.eqPreset(hex("08")) == nil, "8 is stored but accepted by no write")
+    @Test func readsTheActiveEqId() {
+        #expect(Replies.eqId(hex("03")) == 3)
+        #expect(Replies.eqId(hex("07")) == 7, "7 and up are custom records")
+        #expect(Replies.eqId(hex("08")) == 8)
+        #expect(Replies.eqId(hex("")) == nil)
+    }
+
+    /// The three records this unit held, verbatim: `desk` at id 7 and two `Custom1` at 8 and 9.
+    @Test func readsTheCustomEqRecords() {
+        let records = Replies.eqRecords(hex("""
+            03
+            00 fa 06 07 04 64 65 73 6b 06 3e 00 fc fa 00 02 e8 03 05 a0 0f 00 40 1f 00 80 3e 00
+            00 fa 06 08 07 43 75 73 74 6f 6d 31 06 3e 00 06 fa 00 00 e8 03 05 a0 0f fd 40 1f 00 80 3e 00
+            01 fa 06 09 07 43 75 73 74 6f 6d 31 06 3e 00 06 fa 00 00 e8 03 fb a0 0f 00 40 1f 00 80 3e 00
+            """))
+        #expect(records.count == 3)
+        #expect(records.map(\.eqId) == [7, 8, 9])
+        #expect(records.map(\.name) == ["desk", "Custom1", "Custom1"])
+        #expect(records[0].gains == [-4, 2, 5, 0, 0, 0], "62 Hz, 250 Hz, 1 kHz, 4 kHz, 8 kHz, 16 kHz")
+        #expect(records[2].gains == [6, 0, -5, 0, 0, 0])
+    }
+
+    /// The `0418` payload is the same record without the leading count, and what we write is what we read.
+    @Test func writesTheRecordItRead() {
+        let record = EQRecord(eqId: 7, name: "desk", gains: [-4, 2, 5, 0, 0, 0])
+        let payload = record.payload(action: 0x02)
+        #expect(payload.prefix(4) == [0x02, 0xFA, 0x06, 0x07], "action, −6, +6, eqId")
+        #expect(payload[4] == 4, "nameLen")
+        #expect(Replies.eqRecords([0x01] + payload) == [record])
+    }
+
+    @Test func clampsGainsToTheRangeTheDeviceEnforces() {
+        let record = EQRecord(eqId: 7, name: "loud", gains: [-20, 20, 0, 0, 0, 0])
+        let payload = record.payload(action: 0x01)
+        let bands = Array(payload.suffix(18))
+        #expect(bands[0...1] == [0x3E, 0x00], "62 Hz, little-endian")
+        #expect(bands[2] == 0xFA, "−6 dB, clamped from −20")
+        #expect(Replies.eqRecords([0x01] + payload).first?.gains == [-6, 6, 0, 0, 0, 0])
     }
 
     /// `0108` on this unit: ten rows, right bud first, the left bud with no single tap.

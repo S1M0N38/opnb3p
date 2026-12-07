@@ -172,7 +172,7 @@ struct BudsSnapshot: Sendable {
     var right: Bud
     var caseState: CaseState
     var noise: Noise
-    var eq: BudsModel.EQPreset
+    var eq: EQChoice
     var bass: Int
     var bassOn: Bool
     var multipoint: Bool

@@ -8,36 +8,10 @@ import Observation
 /// reaches the device yet.
 @Observable
 final class BudsModel {
-    /// The presets `0x0406` accepts. Ids 0–2 are aliases of Balanced on this firmware — which is why
-    /// the app never offers them — and 7 is the single custom slot, selected by writing its record
-    /// rather than by the preset command. Anything above 7 is acked and ignored.
-    enum EQPreset: String, CaseIterable, Identifiable {
-        case balanced = "Balanced"
-        case clearVocals = "Clear Vocals"
-        case bass = "Bass"
-        case custom = "Custom"
-
-        var id: String { rawValue }
-
-        var preset: UInt8 {
-            switch self {
-            case .balanced: 3
-            case .clearVocals: 4
-            case .bass: 5
-            case .custom: 7
-            }
-        }
-
-        init?(id: UInt8) {
-            switch id {
-            case 3: self = .balanced
-            case 4: self = .clearVocals
-            case 5: self = .bass
-            case 7: self = .custom
-            default: return nil
-            }
-        }
-    }
+    /// The menu: the built-in presets plus every custom record the buds hold, read from `0122`.
+    var eqChoices: [EQChoice] = EQChoice.builtin
+    /// Stored custom curves, in the order the device reports them.
+    var eqRecords: [EQRecord] = []
 
     /// The six bands the firmware applies, and the only six it accepts.
     static let bands = ["62 Hz", "250 Hz", "1 kHz", "4 kHz", "8 kHz", "16 kHz"]
@@ -68,8 +42,9 @@ final class BudsModel {
     var autoPlayPause: Bool { didSet { onEdit(autoPlayPause != oldValue) { await self.applyFeature(.autoPlayPause, self.autoPlayPause) } } }
     var dualConnect: Bool { didSet { onEdit(dualConnect != oldValue) { await self.applyFeature(.dualConnection, self.dualConnect) } } }
     var hosts: [BudsSnapshot.Host]
-    var eqPreset: EQPreset { didSet { onEdit(eqPreset != oldValue) { await self.applyPreset() } } }
-    var gains = [6, 0, -5, 0, 0, 0]
+    var eq: EQChoice { didSet { onEdit(eq != oldValue) { await self.applyEQ() } } }
+    /// The six gains of the active custom curve, −6…+6 — the range the device enforces.
+    var gains = [0, 0, 0, 0, 0, 0] { didSet { onEdit(gains != oldValue) { await self.applyGains() } } }
     var bassOn: Bool { didSet { onEdit(bassOn != oldValue) { await self.applyFeature(.bassWave, self.bassOn) } } }
     var bass: Int { didSet { onEdit(bass != oldValue) { await self.applyBass() } } }
     /// BassWave's own range, read from `0124` rather than assumed to be −10…+10.
@@ -88,7 +63,7 @@ final class BudsModel {
         self.autoPlayPause = snapshot.autoPlayPause
         self.dualConnect = snapshot.multipoint
         self.hosts = snapshot.hosts
-        self.eqPreset = snapshot.eq
+        self.eq = snapshot.eq
         self.bassOn = snapshot.bassOn
         self.bass = snapshot.bass
         self.noise = snapshot.noise

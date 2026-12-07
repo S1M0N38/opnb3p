@@ -37,9 +37,9 @@ enum Replies {
         return BudsSnapshot.Noise(mask: bytes[2])
     }
 
-    static func eqPreset(_ bytes: [UInt8]) -> BudsModel.EQPreset? {
-        guard let id = bytes.first else { return nil }
-        return BudsModel.EQPreset(id: id)
+    /// `010f` answers with the active id: 3–6 for a built-in preset, 7 and up for a custom record.
+    static func eqId(_ bytes: [UInt8]) -> UInt8? {
+        bytes.first
     }
 
     /// `0124` and its `0508` push: `<min i8> <max i8> <current i8>`.
@@ -92,6 +92,38 @@ enum Replies {
                 )
             )
             cursor = nameStart + length - 3
+        }
+        return out
+    }
+
+    /// `0122`: `count` then per record `action | min i8 | max i8 | eqId | nameLen | name | bandCount |
+    /// (freq LE16, dB i8)×n`. Gains are placed by frequency, so the six centres come back in the app's order
+    /// even if the device stores them differently.
+    static func eqRecords(_ bytes: [UInt8]) -> [EQRecord] {
+        guard let count = bytes.first else { return [] }
+        var out: [EQRecord] = []
+        var cursor = 1
+        for _ in 0..<Int(count) {
+            guard bytes.count >= cursor + 5 else { break }
+            let eqId = bytes[cursor + 3]
+            let nameLength = Int(bytes[cursor + 4])
+            let nameStart = cursor + 5
+            guard bytes.count >= nameStart + nameLength + 1 else { break }
+            let name = String(decoding: bytes[nameStart..<(nameStart + nameLength)].prefix { $0 != 0 }, as: UTF8.self)
+            let bandCount = Int(bytes[nameStart + nameLength])
+            let bandsStart = nameStart + nameLength + 1
+            guard bytes.count >= bandsStart + bandCount * 3 else { break }
+            var gains = Array(repeating: 0, count: EQRecord.frequencies.count)
+            for band in 0..<bandCount {
+                let base = bandsStart + band * 3
+                let frequency = Int(bytes[base]) | Int(bytes[base + 1]) << 8
+                let gain = Int(Int8(bitPattern: bytes[base + 2]))
+                if let index = EQRecord.frequencies.firstIndex(of: frequency) {
+                    gains[index] = gain
+                }
+            }
+            out.append(EQRecord(eqId: eqId, name: name, gains: gains))
+            cursor = bandsStart + bandCount * 3
         }
         return out
     }

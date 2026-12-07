@@ -34,13 +34,32 @@ extension BudsModel {
         await readFeatures()
     }
 
-    /// Presets above 6 are acked and ignored, so this reads the stored value back rather than trusting
-    /// the ack.
-    func applyPreset() async {
+    /// A built-in preset is one byte on `0406`. Above 6 that command is acked and ignored, so a custom
+    /// record is made active by writing the record itself with action 2 — measured, and the only way in.
+    func applyEQ() async {
         guard isLive else { return }
-        _ = await device.request(Write.preset, [eqPreset.preset])
+        guard eq.isCustom else {
+            _ = await device.request(Write.preset, [eq.id])
+            try? await Task.sleep(for: .milliseconds(400))
+            await readEQ()
+            return
+        }
+        guard let record = eqRecords.first(where: { $0.eqId == eq.id }) else { return }
+        _ = await device.request(Write.eqRecord, record.payload(action: 0x02))
         try? await Task.sleep(for: .milliseconds(400))
-        await readPreset()
+        await readEQ()
+    }
+
+    /// Editing a gain rewrites the curve that is active. With no custom record yet, one is created and the
+    /// device assigns its id; with one active, action 2 updates it in place — action 1 would take another
+    /// slot, and this firmware only holds three.
+    func applyGains() async {
+        guard isLive, eq.isCustom else { return }
+        guard var record = eqRecords.first(where: { $0.eqId == eq.id }) else { return }
+        record.gains = gains
+        _ = await device.request(Write.eqRecord, record.payload(action: 0x02))
+        try? await Task.sleep(for: .milliseconds(400))
+        await readEQ()
     }
 
     /// The range travels with the value: the device takes all three and rejects a value outside them.

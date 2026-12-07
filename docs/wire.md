@@ -80,6 +80,29 @@ The phone app's labels were checked from the app itself: **Low → `40`, Medium 
   the app must display rather than crash on.
 - A change pushes `0504 <preset>` and `0508 <min> <max> <cur>`.
 
+## Custom equaliser
+
+`0122` reads the stored records; `0418` writes one. The payload is the same shape without the leading
+count:
+
+```
+action · min i8 (−6) · max i8 (+6) · eqId · nameLen · name · bandCount (6) · (freq LE16, dB i8) × 6
+```
+
+| Byte | Meaning here |
+|---|---|
+| `01` | **create** — the device assigns the id and makes it active |
+| `02` | **update and select** an existing record |
+
+- **Three slots on this unit** — it held `desk` (7), `Custom1` (8), `Custom1` (9). A fourth create is
+  refused with status `01` and payload `0a`.
+- **`010f` reports the active id**, so `>= 7` means a custom record. That is where the mystery `08` from
+  the first session came from: a custom curve, not a preset.
+- **`0406 <id>` is acked and ignored for anything above `6`** — the only way to make a custom curve active
+  is to write the record (`02`). The older note calling `7` "the only accepted eqId" is wrong here; ids are
+  assigned by the device.
+- Gains are clamped by the app to −6…+6, the range the device enforces.
+
 ## BassWave
 
 - `0124` → `<min i8> <max i8> <current i8>`, measured `f6 0a 00` = −10…+10, current 0.
