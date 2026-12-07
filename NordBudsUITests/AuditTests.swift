@@ -61,10 +61,18 @@ final class AuditTests: XCTestCase {
         }
     }
 
+    /// A launched app with no radio: the form renders enabled from the sample snapshot, so the audit
+    /// measures the same controls on a runner as on a desk.
+    private func launchFixture() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments.append("--fixture")
+        app.launch()
+        return app
+    }
+
     @MainActor
     func testAccessibilityAudit() throws {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchFixture()
         try app.performAccessibilityAudit { issue in
             print("AUDIT \(issue.auditType.rawValue) :: \(issue.element?.debugDescription ?? "(no element)") :: \(issue.compactDescription)")
             return self.ignores(issue)
@@ -73,8 +81,7 @@ final class AuditTests: XCTestCase {
 
     @MainActor
     func testEveryControlKeepsItsIdentifier() {
-        let app = XCUIApplication()
-        app.launch()
+        let app = launchFixture()
         for identifier in alwaysPresent {
             XCTAssertTrue(
                 app.descendants(matching: .any)[identifier].waitForExistence(timeout: 5),

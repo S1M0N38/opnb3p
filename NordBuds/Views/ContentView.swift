@@ -21,7 +21,12 @@ struct ContentView: View {
             .disabled(!model.isLive)
         }
         .frame(minWidth: 600, minHeight: 560)
-        .task { model.start() }
+        .task {
+            // The audit lane asks for a rendered form, not a radio: `--fixture` keeps the sample state
+            // enabled so the accessibility checks do not depend on whether the buds happen to be awake.
+            guard !ProcessInfo.processInfo.arguments.contains("--fixture") else { return }
+            model.start()
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 findMyBudsButton
