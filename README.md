@@ -1,4 +1,7 @@
+
 # NordBuds
+
+<img width="256" height="256" alt="nordbuds-icon-default-256" src="https://github.com/user-attachments/assets/3e69c94a-dfe2-4f4e-9473-f42fa1eee07c" />
 
 Unofficial macOS app for the **OnePlus Nord Buds 3 Pro** — the settings the HeyMelody phone app
 owns on Android, which macOS has no way to reach.
@@ -20,6 +23,12 @@ owns on Android, which macOS has no way to reach.
 - **Gestures** — five per bud, in named profiles kept on your Mac
 - **Battery** — each bud and the case, with charging and wear state
 - **Find my buds**, disconnect, dual connection
+
+## Screenshots
+
+<img width="1360" height="2800" alt="nordbuds-02-equaliser-custom-light" src="https://github.com/user-attachments/assets/f782da48-4386-4c7c-8bef-e8ff7a226a61" />
+<img width="1360" height="2800" alt="nordbuds-02-equaliser-custom-dark" src="https://github.com/user-attachments/assets/381385d7-c466-46b9-96b6-7e35d498ab58" />
+
 
 ## Notes
 
