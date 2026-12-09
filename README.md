@@ -1,12 +1,21 @@
 
-# NordBuds
+<p align="center">
+  <br />
+  <img width="128" height="128" alt="nordbuds-icon-default-256" src="https://github.com/user-attachments/assets/3e69c94a-dfe2-4f4e-9473-f42fa1eee07c" />
+  <br />
+</p>
 
-<img width="256" height="256" alt="nordbuds-icon-default-256" src="https://github.com/user-attachments/assets/3e69c94a-dfe2-4f4e-9473-f42fa1eee07c" />
+<h1 align="center">NordBuds</h1>
 
-Unofficial macOS app for the **OnePlus Nord Buds 3 Pro** — the settings the HeyMelody phone app
-owns on Android, which macOS has no way to reach.
+<p align="center">
+  Unofficial macOS app for the <strong>OnePlus Nord Buds 3 Pro</strong> — the settings the HeyMelody phone app
+  owns on Android, which macOS has no way to reach.
+</p>
 
-[Download the latest release](https://github.com/S1M0N38/opnb3p/releases) · macOS 26 on Apple silicon.
+<p align="center">
+  <a href="https://github.com/S1M0N38/opnb3p/releases">Download the latest release</a> · macOS 26 on Apple silicon.
+  <br /><br />
+</p>
 
 ## Install
 
@@ -26,8 +35,13 @@ owns on Android, which macOS has no way to reach.
 
 ## Screenshots
 
-<img width="1360" height="2800" alt="nordbuds-02-equaliser-custom-light" src="https://github.com/user-attachments/assets/f782da48-4386-4c7c-8bef-e8ff7a226a61" />
-<img width="1360" height="2800" alt="nordbuds-02-equaliser-custom-dark" src="https://github.com/user-attachments/assets/381385d7-c466-46b9-96b6-7e35d498ab58" />
+<p align="center">
+  <br />
+  <img width="320" alt="nordbuds-02-equaliser-custom-light" src="https://github.com/user-attachments/assets/f782da48-4386-4c7c-8bef-e8ff7a226a61" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img width="320" alt="nordbuds-02-equaliser-custom-dark" src="https://github.com/user-attachments/assets/381385d7-c466-46b9-96b6-7e35d498ab58" />
+  <br /><br />
+</p>
 
 
 ## Notes
