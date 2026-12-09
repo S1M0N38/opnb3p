@@ -54,7 +54,9 @@ jobs:
         with:
           name: NordBuds ${{ steps.version.outputs.value }}
           generate_release_notes: true
-          prerelease: true
+          # A bare `v0.1.0` is the release; a suffixed `v0.1.1-rc1` and a hand-run dispatch are
+          # candidates, so a download page never offers a dev build as the latest thing.
+          prerelease: ${{ github.ref_type != 'tag' || contains(github.ref_name, '-') }}
           body: |
             Ad-hoc signed: on first launch macOS will stop the app and System Settings →
             Privacy & Security → **Open Anyway** will let it through.
